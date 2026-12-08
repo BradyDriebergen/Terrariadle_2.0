@@ -4,8 +4,8 @@
 	import { Spring } from 'svelte/motion';
 	import { crossfade, scale } from 'svelte/transition';
 	import { cubicOut } from 'svelte/easing';
-	import { session } from '$lib/store/session.svelte';
-	import logo from '$lib/assets/TerrariadleLogo.webp';
+	import { session } from '#lib/store/session.svelte.ts';
+	import logo from '#lib/assets/TerrariadleLogo.webp';
 
 	let isHome = $derived(page.url.pathname === '/' || page.url.pathname === '/about');
 	// svelte-ignore state_referenced_locally
@@ -59,31 +59,35 @@
 			<img class="game-logo" src={logo} alt="Terrariadle" />
 		</a>
 		<div class="links" in:scale out:scale>
-			<a class:Selected={page.url.pathname === '/daily-slash'} href={resolve('/daily-slash')}>
+			<a class:Selected={page.url.pathname === '/daily-slash'} href={resolve('daily-slash')}>
 				<img
 					class:incomplete={!session.dailySlashStatus}
 					src={dailySlashLogoLink}
 					alt="Daily slash"
 				/>
 			</a>
-			<a class:Selected={page.url.pathname === '/connections'} href={resolve('/connections')}>
+
+			<a class:Selected={page.url.pathname === '/connections'} href={resolve('connections')}>
 				<img
 					class:incomplete={!session.connectionStatus}
 					src={connectionsLogoLink}
 					alt="Connections"
 				/>
 			</a>
-			<a class:Selected={page.url.pathname === '/guess-the-npc'} href={resolve('/guess-the-npc')}>
+
+			<a class:Selected={page.url.pathname === '/guess-the-npc'} href={resolve('guess-the-npc')}>
 				<img
 					class:incomplete={!session.guessTheNpcStatus}
 					src={guessTheNpcLogoLink}
 					alt="Guess the NPC"
 				/>
 			</a>
-			<a class:Selected={page.url.pathname === '/hangman'} href={resolve('/hangman')}>
+
+			<a class:Selected={page.url.pathname === '/hangman'} href={resolve('hangman')}>
 				<img class:incomplete={!session.hangmanStatus} src={hangmanLogoLink} alt="Hangman" />
 			</a>
-			<a class:Selected={page.url.pathname === '/terratrivia'} href={resolve('/terratrivia')}>
+
+			<a class:Selected={page.url.pathname === '/terratrivia'} href={resolve('terratrivia')}>
 				<img
 					class:incomplete={!session.terratriviaStatus}
 					src={terraTriviaLogoLink}

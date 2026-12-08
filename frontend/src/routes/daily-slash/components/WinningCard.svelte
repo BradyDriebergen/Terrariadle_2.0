@@ -1,11 +1,17 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { subscribeToPlayerCount } from '$lib/api/common';
-	import { getDailySlashWinningData } from '$lib/api/daily-slash';
-	import RemainingTime from '$lib/components/RemainingTime.svelte';
-	import { backgrounds, borders, colors, type Rarity, type Weapon } from '$lib/types/daily-slash';
-	import { ConvertPositionToString } from '$lib/utils/posToString';
-	import { typewriter } from '$lib/utils/transitions';
+	import { subscribeToPlayerCount } from '#lib/api/common.ts';
+	import { getDailySlashWinningData } from '#lib/api/daily-slash.ts';
+	import RemainingTime from '#lib/components/RemainingTime.svelte';
+	import {
+		backgrounds,
+		borders,
+		colors,
+		type Rarity,
+		type Weapon
+	} from '#lib/types/daily-slash.ts';
+	import { ConvertPositionToString } from '#lib/utils/posToString.ts';
+	import { typewriter } from '#lib/utils/transitions.ts';
 	import { onMount } from 'svelte';
 	import { scale } from 'svelte/transition';
 

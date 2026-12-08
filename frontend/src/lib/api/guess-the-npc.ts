@@ -1,12 +1,12 @@
-import { ApiError } from '$lib/types/error';
+import { ApiError } from '#lib/types/error.ts';
 import { parseJsonError, parseJsonSafe } from './utils';
 import type {
 	GuessTheNpcCheckResult,
 	GuessTheNpcMiniGameResult,
 	GuessTheNpcSession,
 	GuessTheNpcWinningData
-} from '$lib/types/guess-the-npc';
-import type { DropdownListItem } from '$lib/types/shared';
+} from '#lib/types/guess-the-npc.ts';
+import type { DropdownListItem } from '#lib/types/shared.ts';
 
 export async function initializeNpcGame(
 	fetchFn: typeof fetch,

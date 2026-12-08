@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { DropdownListItem } from '$lib/types/shared';
+	import type { DropdownListItem } from '#lib/types/shared.ts';
 
 	let {
 		itemList,

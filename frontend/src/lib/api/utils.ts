@@ -1,4 +1,4 @@
-import type { ApiErrorBody } from '$lib/types/error';
+import type { ApiErrorBody } from '#lib/types/error.ts';
 
 export async function parseJsonSafe<T = unknown>(res: Response): Promise<T> {
 	try {

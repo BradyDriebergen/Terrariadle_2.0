@@ -1,9 +1,9 @@
-import { ApiError } from '$lib/types/error';
+import { ApiError } from '#lib/types/error.ts';
 import type {
 	TerraTriviaCheckResult,
 	TerraTriviaSession,
 	TerraTriviaWinningData
-} from '$lib/types/terratrivia';
+} from '#lib/types/terratrivia.ts';
 import { parseJsonError, parseJsonSafe } from './utils';
 
 export async function initializeTerraTriviaGame(

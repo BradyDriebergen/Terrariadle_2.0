@@ -116,8 +116,8 @@
 	<p>
 		Each of these games have their own unique styles. Some allow you to guess until you solve it,
 		others give you a certain amount of chances. Players can solve the daily puzzles every 24 hours.
-		Puzzles refresh at midnight. To see specific game functionality, the sections
-		below describe these games in detail.
+		Puzzles refresh at midnight. To see specific game functionality, the sections below describe
+		these games in detail.
 	</p>
 
 	<h2 id="dw">How to play: Daily Slash</h2>
@@ -212,8 +212,8 @@
 	<p>
 		Terraria's NPCs say all kinds of things. Everyday, a random quote said by a NPC is picked and
 		you are prompted to guess who said it. The quote can be from any NPC found in the game excluding
-		Santa Claus. You can guess by entering the trade of the NPC (Guide, Dryad, Arms Dealer,
-		etc.). You will know you're right when the winning screen appears.
+		Santa Claus. You can guess by entering the trade of the NPC (Guide, Dryad, Arms Dealer, etc.).
+		You will know you're right when the winning screen appears.
 	</p>
 
 	<p>

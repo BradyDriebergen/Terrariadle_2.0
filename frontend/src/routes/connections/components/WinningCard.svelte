@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { subscribeToPlayerCount } from '$lib/api/common';
-	import { getConnectionsWinningData } from '$lib/api/connections';
-	import RemainingTime from '$lib/components/RemainingTime.svelte';
-	import { ConvertPositionToString } from '$lib/utils/posToString';
+	import { subscribeToPlayerCount } from '#lib/api/common.ts';
+	import { getConnectionsWinningData } from '#lib/api/connections.ts';
+	import RemainingTime from '#lib/components/RemainingTime.svelte';
+	import { ConvertPositionToString } from '#lib/utils/posToString.ts';
 	import { onMount } from 'svelte';
 	import { slide } from 'svelte/transition';
 

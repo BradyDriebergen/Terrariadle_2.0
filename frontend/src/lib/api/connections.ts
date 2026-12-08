@@ -3,8 +3,8 @@ import type {
 	ConnectionsRevealData,
 	ConnectionsSession,
 	ConnectionsWinningData
-} from '$lib/types/connections';
-import { ApiError } from '$lib/types/error';
+} from '#lib/types/connections.ts';
+import { ApiError } from '#lib/types/error.ts';
 import { parseJsonError, parseJsonSafe } from './utils';
 
 export async function initializeConnectionsGame(

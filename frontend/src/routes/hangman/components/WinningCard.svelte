@@ -1,12 +1,12 @@
 <script lang="ts">
-	import Confetti from '$lib/components/Confetti.svelte';
-	import RemainingTime from '$lib/components/RemainingTime.svelte';
-	import { ConvertPositionToString } from '$lib/utils/posToString';
-	import { typewriter } from '$lib/utils/transitions';
+	import Confetti from '#lib/components/Confetti.svelte';
+	import RemainingTime from '#lib/components/RemainingTime.svelte';
+	import { ConvertPositionToString } from '#lib/utils/posToString.ts';
+	import { typewriter } from '#lib/utils/transitions.ts';
 	import { onMount } from 'svelte';
 	import { scale } from 'svelte/transition';
-	import { getHangmanWinningData } from '$lib/api/hangman';
-	import { subscribeToPlayerCount } from '$lib/api/common';
+	import { getHangmanWinningData } from '#lib/api/hangman.ts';
+	import { subscribeToPlayerCount } from '#lib/api/common.ts';
 	import { page } from '$app/state';
 
 	let { attempts } = $props();

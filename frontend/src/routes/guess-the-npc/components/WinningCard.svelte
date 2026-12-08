@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { subscribeToPlayerCount } from '$lib/api/common';
-	import { checkNpcName, getNpcWinningData } from '$lib/api/guess-the-npc';
-	import RemainingTime from '$lib/components/RemainingTime.svelte';
-	import type { NpcGuess } from '$lib/types/guess-the-npc';
-	import { ConvertPositionToString } from '$lib/utils/posToString';
-	import { typewriter } from '$lib/utils/transitions';
+	import { subscribeToPlayerCount } from '#lib/api/common.ts';
+	import { checkNpcName, getNpcWinningData } from '#lib/api/guess-the-npc.ts';
+	import RemainingTime from '#lib/components/RemainingTime.svelte';
+	import type { NpcGuess } from '#lib/types/guess-the-npc.ts';
+	import { ConvertPositionToString } from '#lib/utils/posToString.ts';
+	import { typewriter } from '#lib/utils/transitions.ts';
 	import { onMount } from 'svelte';
 	import { scale } from 'svelte/transition';
 

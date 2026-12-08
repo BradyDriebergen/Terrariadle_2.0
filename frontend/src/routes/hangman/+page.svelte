@@ -5,9 +5,9 @@
 	import WinningCard from './components/WinningCard.svelte';
 	import { cubicInOut } from 'svelte/easing';
 	import type { PageData } from './$types';
-	import { checkEnemyGuess } from '$lib/api/hangman';
-	import type { HangmanGuess } from '$lib/types/hangman';
-	import { session } from '$lib/store/session.svelte';
+	import { checkEnemyGuess } from '#lib/api/hangman.ts';
+	import type { HangmanGuess } from '#lib/types/hangman.ts';
+	import { session } from '#lib/store/session.svelte.ts';
 	import { page } from '$app/state';
 
 	let { data }: { data: PageData } = $props();

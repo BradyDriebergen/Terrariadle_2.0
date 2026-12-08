@@ -2,10 +2,10 @@
 	import GuessList from './components/GuessList.svelte';
 	import UserInput from './components/UserInput.svelte';
 	import WinningCard from './components/WinningCard.svelte';
-	import Confetti from '$lib/components/Confetti.svelte';
+	import Confetti from '#lib/components/Confetti.svelte';
 	import type { PageData } from './$types';
-	import type { NpcGuess } from '$lib/types/guess-the-npc';
-	import type { DropdownListItem } from '$lib/types/shared';
+	import type { NpcGuess } from '#lib/types/guess-the-npc.ts';
+	import type { DropdownListItem } from '#lib/types/shared.ts';
 	import { fly } from 'svelte/transition';
 
 	let { data }: { data: PageData } = $props();

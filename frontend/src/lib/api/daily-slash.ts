@@ -2,10 +2,10 @@ import type {
 	DailySlashCheckResult,
 	DailySlashSession,
 	DailySlashWinningData
-} from '$lib/types/daily-slash';
-import { ApiError } from '$lib/types/error';
+} from '#lib/types/daily-slash.ts';
+import { ApiError } from '#lib/types/error.ts';
 import { parseJsonError, parseJsonSafe } from './utils';
-import type { DropdownListItem } from '$lib/types/shared';
+import type { DropdownListItem } from '#lib/types/shared.ts';
 
 export async function initializeDailySlashGame(
 	fetchFn: typeof fetch,

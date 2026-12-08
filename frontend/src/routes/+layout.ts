@@ -1,6 +1,6 @@
-import { browser } from '$app/environment';
-import { getUserGameResults } from '$lib/api/common';
-import { getOrCreateUserId } from '$lib/utils/user-id';
+import { browser } from '$app/env';
+import { getUserGameResults } from '#lib/api/common.ts';
+import { getOrCreateUserId } from '#lib/utils/user-id.ts';
 import type { LayoutLoad } from './$types';
 
 // prevents server side rendering

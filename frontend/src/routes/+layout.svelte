@@ -5,7 +5,7 @@
 	import { page } from '$app/state';
 	import { onMount, type Snippet } from 'svelte';
 	import type { LayoutData } from './$types';
-	import { session } from '$lib/store/session.svelte';
+	import { session } from '#lib/store/session.svelte.ts';
 
 	let { data, children }: { data: LayoutData; children: Snippet } = $props();
 

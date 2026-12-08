@@ -1,9 +1,9 @@
-import { ApiError } from '$lib/types/error';
-import type { DropdownListItem } from '$lib/types/shared';
+import { ApiError } from '#lib/types/error.ts';
+import type { DropdownListItem } from '#lib/types/shared.ts';
 import { error } from '@sveltejs/kit';
-import { getSearchableNpcs, initializeNpcGame } from '$lib/api/guess-the-npc.js';
+import { getSearchableNpcs, initializeNpcGame } from '#lib/api/guess-the-npc.js';
 import type { PageLoad } from './$types';
-import { building } from '$app/environment';
+import { building } from '$app/env';
 
 export const load: PageLoad = async ({ fetch, parent }) => {
 	const { userId } = await parent();
