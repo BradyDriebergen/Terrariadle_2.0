@@ -45,8 +45,8 @@ func (g *GuessTheNpc) InitializeGame(ctx context.Context, userId string) (GuessT
 
 	guesses := []GuessTheNpcGuessData{}
 
-	for i := len(user.GuessTheNPC.Game.Guesses) - 1; i >= 0; i-- {
-		npc, ok := g.catalogCache.GetNpc(user.GuessTheNPC.Game.Guesses[i])
+	for _, v := range slices.Backward(user.GuessTheNPC.Game.Guesses) {
+		npc, ok := g.catalogCache.GetNpc(v)
 		if !ok {
 			return GuessTheNpcInitData{}, domain.Internal("Failed to find matching npc", nil)
 		}
