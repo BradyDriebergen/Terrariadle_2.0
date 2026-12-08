@@ -1,11 +1,11 @@
 <script lang="ts">
-	import Confetti from '$lib/components/Confetti.svelte';
+	import Confetti from '#lib/components/Confetti.svelte';
 	import GuessList from './components/GuessList.svelte';
 	import UserInput from './components/UserInput.svelte';
 	import GameInfo from './components/GameInfo.svelte';
 	import WinningCard from './components/WinningCard.svelte';
-	import type { WeaponGuess, Weapon, WeaponPreview } from '$lib/types/daily-slash';
-	import type { DropdownListItem } from '$lib/types/shared';
+	import type { WeaponGuess, Weapon, WeaponPreview } from '#lib/types/daily-slash.ts';
+	import type { DropdownListItem } from '#lib/types/shared.ts';
 	import type { PageData } from './$types';
 	import { fly, scale } from 'svelte/transition';
 

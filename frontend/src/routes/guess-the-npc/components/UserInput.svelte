@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { checkNpcGuess } from '$lib/api/guess-the-npc';
-	import Dropdown from '$lib/components/Dropdown.svelte';
-	import { session } from '$lib/store/session.svelte';
-	import type { NpcGuess } from '$lib/types/guess-the-npc';
-	import type { DropdownListItem } from '$lib/types/shared';
+	import { checkNpcGuess } from '#lib/api/guess-the-npc.ts';
+	import Dropdown from '#lib/components/Dropdown.svelte';
+	import { session } from '#lib/store/session.svelte.ts';
+	import type { NpcGuess } from '#lib/types/guess-the-npc.ts';
+	import type { DropdownListItem } from '#lib/types/shared.ts';
 	import { cubicInOut } from 'svelte/easing';
 	import { slide } from 'svelte/transition';
 

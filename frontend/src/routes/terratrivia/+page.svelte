@@ -1,16 +1,16 @@
 <script lang="ts">
-	import { checkTriviaQuestionGuess } from '$lib/api/terratrivia';
-	import type { TriviaItem } from '$lib/types/terratrivia.js';
+	import { checkTriviaQuestionGuess } from '#lib/api/terratrivia.ts';
+	import type { TriviaItem } from '#lib/types/terratrivia.js';
 	import { onDestroy } from 'svelte';
 	import { cubicInOut } from 'svelte/easing';
 	import { fly, slide } from 'svelte/transition';
 	import WinningCard from './components/WinningCard.svelte';
 	import { SvelteMap } from 'svelte/reactivity';
-	import Confetti from '$lib/components/Confetti.svelte';
+	import Confetti from '#lib/components/Confetti.svelte';
 	import type { PageData } from './$types';
 	import { page } from '$app/state';
-	import { session } from '$lib/store/session.svelte';
-	import { send } from '$lib/utils/transitions';
+	import { session } from '#lib/store/session.svelte.ts';
+	import { send } from '#lib/utils/transitions.ts';
 	import { flip } from 'svelte/animate';
 
 	let { data }: { data: PageData } = $props();

@@ -23,8 +23,7 @@ func writeError(w http.ResponseWriter, status int, msg string) {
 }
 
 func handleError(w http.ResponseWriter, err error) {
-	var appErr *domain.AppError
-	if errors.As(err, &appErr) {
+	if appErr, ok := errors.AsType[*domain.AppError](err); ok {
 		switch appErr.Code {
 		case domain.ErrUsrNotFound:
 			writeError(w, http.StatusUnauthorized, appErr.Message)

@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { colors, CompareResult, type Rarity, type WeaponGuess } from '$lib/types/daily-slash';
-	import { useMediaQuery } from '$lib/utils/mediaQuery.svelte';
+	import { colors, CompareResult, type Rarity, type WeaponGuess } from '#lib/types/daily-slash.ts';
+	import { useMediaQuery } from '#lib/utils/mediaQuery.svelte.ts';
 	import { flip } from 'svelte/animate';
 	import { fly } from 'svelte/transition';
 

@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { subscribeToPlayerCount } from '$lib/api/common';
-	import { colors, type Rarity, type WeaponPreview } from '$lib/types/daily-slash';
+	import { subscribeToPlayerCount } from '#lib/api/common.ts';
+	import { colors, type Rarity, type WeaponPreview } from '#lib/types/daily-slash.ts';
 	import { onMount } from 'svelte';
 
 	let {

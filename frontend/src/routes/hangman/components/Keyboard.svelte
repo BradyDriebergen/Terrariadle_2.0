@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { HangmanGuess } from '$lib/types/hangman';
+	import type { HangmanGuess } from '#lib/types/hangman.ts';
 	import { cubicInOut } from 'svelte/easing';
 	import { slide } from 'svelte/transition';
 

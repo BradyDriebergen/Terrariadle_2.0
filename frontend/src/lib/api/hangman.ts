@@ -1,5 +1,5 @@
-import { ApiError } from '$lib/types/error';
-import type { HangmanCheckResult, HangmanSession, HangmanWinningData } from '$lib/types/hangman';
+import { ApiError } from '#lib/types/error.ts';
+import type { HangmanCheckResult, HangmanSession, HangmanWinningData } from '#lib/types/hangman.ts';
 import { parseJsonError, parseJsonSafe } from './utils';
 
 export async function initializeHangmanGame(

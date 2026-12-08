@@ -1,13 +1,13 @@
 <script lang="ts">
-	import Dropdown from '$lib/components/Dropdown.svelte';
+	import Dropdown from '#lib/components/Dropdown.svelte';
 	import LoadingBar from './LoadingBar.svelte';
 	import { scale, slide } from 'svelte/transition';
 	import { cubicInOut } from 'svelte/easing';
-	import type { WeaponGuess } from '$lib/types/daily-slash';
-	import { checkWeaponGuess, getWeaponHint } from '$lib/api/daily-slash';
-	import type { DropdownListItem } from '$lib/types/shared';
+	import type { WeaponGuess } from '#lib/types/daily-slash.ts';
+	import { checkWeaponGuess, getWeaponHint } from '#lib/api/daily-slash.ts';
+	import type { DropdownListItem } from '#lib/types/shared.ts';
 	import { page } from '$app/state';
-	import { session } from '$lib/store/session.svelte';
+	import { session } from '#lib/store/session.svelte.ts';
 
 	let {
 		guesses = $bindable<WeaponGuess[]>([]),

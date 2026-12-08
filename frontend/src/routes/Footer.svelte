@@ -11,7 +11,8 @@
 		>
 			<img class="github-icon" src="/logos/github-logo.png" alt="github link" title="github.com" />
 		</a>
-		<a href={resolve('/about')}>
+
+		<a href={resolve('about')}>
 			<img class="sign" src="/logos/terraria_sign.png" alt="About/help" title="How to play" />
 		</a>
 		<a href="https://ko-fi.com/terrariadle" target="_blank" rel="noopener noreferrer">

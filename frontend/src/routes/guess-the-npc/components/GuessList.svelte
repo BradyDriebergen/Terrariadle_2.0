@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { NpcGuess } from '$lib/types/guess-the-npc';
+	import type { NpcGuess } from '#lib/types/guess-the-npc.ts';
 	import { flip } from 'svelte/animate';
 	import { scale } from 'svelte/transition';
 

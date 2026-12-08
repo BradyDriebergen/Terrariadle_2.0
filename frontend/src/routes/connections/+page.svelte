@@ -1,16 +1,16 @@
 <script lang="ts">
-	import { send, receive } from '$lib/utils/transitions';
+	import { send, receive } from '#lib/utils/transitions.ts';
 	import { flip } from 'svelte/animate';
 	import { fly, scale, slide } from 'svelte/transition';
 	import WinningCard from './components/WinningCard.svelte';
-	import Confetti from '$lib/components/Confetti.svelte';
+	import Confetti from '#lib/components/Confetti.svelte';
 	import { Tween } from 'svelte/motion';
 	import { cubicInOut, cubicOut } from 'svelte/easing';
-	import type { CategoryOption, SolvedCategory } from '$lib/types/connections';
-	import { checkCategoryGuess, revealConnectionsAnswers } from '$lib/api/connections';
+	import type { CategoryOption, SolvedCategory } from '#lib/types/connections.ts';
+	import { checkCategoryGuess, revealConnectionsAnswers } from '#lib/api/connections.ts';
 	import type { PageData } from './$types';
 	import { page } from '$app/state';
-	import { session } from '$lib/store/session.svelte';
+	import { session } from '#lib/store/session.svelte.ts';
 
 	let { data }: { data: PageData } = $props();
 

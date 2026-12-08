@@ -1,5 +1,5 @@
-import { ApiError } from '$lib/types/error';
-import type { UserGameResults } from '$lib/types/shared';
+import { ApiError } from '#lib/types/error.ts';
+import type { UserGameResults } from '#lib/types/shared.ts';
 import { parseJsonError, parseJsonSafe } from './utils';
 
 export function subscribeToPlayerCount(mode: string, onCount: (count: number) => void): () => void {
