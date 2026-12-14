@@ -12,7 +12,7 @@ func (s *Server) initializeHangmanGame(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	result, err := s.hangman.InitializeGame(r.Context(), userID)
+	result, err := s.deps.Hangman.InitializeGame(r.Context(), userID)
 	if err != nil {
 		handleError(w, err)
 		return
@@ -34,7 +34,7 @@ func (s *Server) checkHangmanGuess(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	result, err := s.hangman.CheckGuess(r.Context(), payload.UserID, payload.Guess)
+	result, err := s.deps.Hangman.CheckGuess(r.Context(), payload.UserID, payload.Guess)
 	if err != nil {
 		handleError(w, err)
 		return
@@ -52,7 +52,7 @@ func (s *Server) getHangmanWinningData(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	result, err := s.hangman.GetWinningData(r.Context(), userID)
+	result, err := s.deps.Hangman.GetWinningData(r.Context(), userID)
 	if err != nil {
 		handleError(w, err)
 		return

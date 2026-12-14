@@ -25,13 +25,13 @@ func (s *Server) newMux() http.Handler {
 }
 
 func (s *Server) spaHandler() http.Handler {
-	fileServer := http.FileServer(http.FS(s.frontend))
+	fileServer := http.FileServer(http.FS(s.deps.FrontendFS))
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		path := strings.TrimPrefix(r.URL.Path, "/")
 		if path == "" {
 			path = "index.html"
 		}
-		if _, err := fs.Stat(s.frontend, path); err != nil {
+		if _, err := fs.Stat(s.deps.FrontendFS, path); err != nil {
 			r.URL.Path = "/" // fall back to index.html for client-side routes
 		}
 		fileServer.ServeHTTP(w, r)

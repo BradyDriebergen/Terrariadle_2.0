@@ -12,7 +12,7 @@ func (s *Server) initializeTerraTriviaGame(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
-	result, err := s.terraTrivia.InitializeGame(r.Context(), userID)
+	result, err := s.deps.TerraTrivia.InitializeGame(r.Context(), userID)
 	if err != nil {
 		handleError(w, err)
 		return
@@ -34,7 +34,7 @@ func (s *Server) checkTerraTriviaGuess(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	result, err := s.terraTrivia.CheckGuess(r.Context(), payload.UserID, payload.Guess)
+	result, err := s.deps.TerraTrivia.CheckGuess(r.Context(), payload.UserID, payload.Guess)
 	if err != nil {
 		handleError(w, err)
 		return
@@ -52,7 +52,7 @@ func (s *Server) getTerraTriviaWinningData(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
-	result, err := s.terraTrivia.GetWinningData(r.Context(), userID)
+	result, err := s.deps.TerraTrivia.GetWinningData(r.Context(), userID)
 	if err != nil {
 		handleError(w, err)
 		return

@@ -14,7 +14,7 @@ func (s *Server) initializeDailySlashGame(w http.ResponseWriter, r *http.Request
 		return
 	}
 
-	result, err := s.dailySlash.InitializeGame(r.Context(), userID)
+	result, err := s.deps.DailySlash.InitializeGame(r.Context(), userID)
 	if err != nil {
 		handleError(w, err)
 		return
@@ -26,7 +26,7 @@ func (s *Server) initializeDailySlashGame(w http.ResponseWriter, r *http.Request
 }
 
 func (s *Server) getDailySlashSearchItems(w http.ResponseWriter, r *http.Request) {
-	result := s.dailySlash.GetSearchableWeapons()
+	result := s.deps.DailySlash.GetSearchableWeapons()
 
 	if err := writeJSON(w, http.StatusOK, result); err != nil {
 		// Add logger later
@@ -42,7 +42,7 @@ func (s *Server) getDailySlashHint(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	result, err := s.dailySlash.GetHint(hintNumber)
+	result, err := s.deps.DailySlash.GetHint(hintNumber)
 	if err != nil {
 		handleError(w, err)
 		return
@@ -69,7 +69,7 @@ func (s *Server) checkDailySlashGuess(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	result, err := s.dailySlash.CheckGuess(r.Context(), payload.UserID, payload.Guess)
+	result, err := s.deps.DailySlash.CheckGuess(r.Context(), payload.UserID, payload.Guess)
 	if err != nil {
 		handleError(w, err)
 		return
@@ -87,7 +87,7 @@ func (s *Server) getDailySlashWinningData(w http.ResponseWriter, r *http.Request
 		return
 	}
 
-	result, err := s.dailySlash.GetWinningData(r.Context(), userID)
+	result, err := s.deps.DailySlash.GetWinningData(r.Context(), userID)
 	if err != nil {
 		handleError(w, err)
 		return

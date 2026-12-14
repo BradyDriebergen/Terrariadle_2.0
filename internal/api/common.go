@@ -36,11 +36,11 @@ func (s *Server) guessCountStream(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	ch := s.broker.Subscribe()
-	defer s.broker.Unsubscribe(ch)
+	ch := s.deps.Broker.Subscribe()
+	defer s.deps.Broker.Unsubscribe(ch)
 
 	// Ignore error because it's already accounted for
-	initialCount, _ := s.common.GetGuessCount(mode)
+	initialCount, _ := s.deps.Common.GetGuessCount(mode)
 	initialEvent := domain.GuessCountEvent{GameMode: mode, Count: initialCount}
 	data, _ := json.Marshal(initialEvent)
 	fmt.Fprintf(w, "data: %s\n\n", data)
@@ -68,7 +68,7 @@ func (s *Server) getUserGameStatuses(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	result := s.common.GetUserFinishedGames(r.Context(), userID)
+	result := s.deps.Common.GetUserFinishedGames(r.Context(), userID)
 
 	if err := writeJSON(w, http.StatusOK, result); err != nil {
 		// Add logger later

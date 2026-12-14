@@ -10,42 +10,32 @@ import (
 )
 
 type Server struct {
-	httpServer  *http.Server
-	cancelBase  context.CancelFunc
-	dailySlash  services.DailySlashService
-	connections services.ConnectionsService
-	guessTheNpc services.GuessTheNpcService
-	hangman     services.HangmanService
-	terraTrivia services.TerraTriviaService
-	common      services.CommonService
-	broker      domain.GuessCountBroker
-	frontend    fs.FS
+	httpServer *http.Server
+	cancelBase context.CancelFunc
+	deps       ServerDependencies
+}
+
+type ServerDependencies struct {
+	DailySlash  services.DailySlashService
+	Connections services.ConnectionsService
+	GuessTheNpc services.GuessTheNpcService
+	Hangman     services.HangmanService
+	TerraTrivia services.TerraTriviaService
+	Common      services.CommonService
+	Broker      domain.GuessCountBroker
+	FrontendFS  fs.FS
 }
 
 func NewServer(
 	ctx context.Context,
 	addr string,
-	dailySlash services.DailySlashService,
-	connections services.ConnectionsService,
-	guessTheNpc services.GuessTheNpcService,
-	hangman services.HangmanService,
-	terraTrivia services.TerraTriviaService,
-	sseServer services.CommonService,
-	broker domain.GuessCountBroker,
-	frontend fs.FS,
+	d ServerDependencies,
 ) *Server {
 	baseCtx, cancelBase := context.WithCancel(ctx)
 
 	s := &Server{
-		cancelBase:  cancelBase,
-		dailySlash:  dailySlash,
-		connections: connections,
-		guessTheNpc: guessTheNpc,
-		hangman:     hangman,
-		terraTrivia: terraTrivia,
-		common:      sseServer,
-		broker:      broker,
-		frontend:    frontend,
+		cancelBase: cancelBase,
+		deps:       d,
 	}
 
 	s.httpServer = &http.Server{

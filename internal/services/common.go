@@ -16,7 +16,7 @@ type Common struct {
 	guessCountCache store.GuessCountsStore
 }
 
-func NewSseStream(
+func NewCommonServices(
 	guessCountCache store.GuessCountsStore,
 	userCache store.UserStore,
 ) *Common {

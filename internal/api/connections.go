@@ -12,7 +12,7 @@ func (s *Server) initializeConnectionsGame(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
-	result, err := s.connections.InitializeGame(r.Context(), userID)
+	result, err := s.deps.Connections.InitializeGame(r.Context(), userID)
 	if err != nil {
 		handleError(w, err)
 		return
@@ -34,7 +34,7 @@ func (s *Server) checkConnectionsGuess(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	result, err := s.connections.CheckGuess(r.Context(), payload.UserID, payload.Guess)
+	result, err := s.deps.Connections.CheckGuess(r.Context(), payload.UserID, payload.Guess)
 	if err != nil {
 		handleError(w, err)
 		return
@@ -55,7 +55,7 @@ func (s *Server) revealConnectionAnswers(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
-	result, err := s.connections.RevealAnswers(r.Context(), payload.UserID)
+	result, err := s.deps.Connections.RevealAnswers(r.Context(), payload.UserID)
 	if err != nil {
 		handleError(w, err)
 		return
@@ -73,7 +73,7 @@ func (s *Server) getConnectionsWinningData(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
-	result, err := s.connections.GetWinningData(r.Context(), userID)
+	result, err := s.deps.Connections.GetWinningData(r.Context(), userID)
 	if err != nil {
 		handleError(w, err)
 		return
