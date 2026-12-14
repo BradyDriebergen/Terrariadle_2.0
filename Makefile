@@ -1,3 +1,19 @@
+-include .env
+export
+
+db-up:
+	docker compose up -d
+
+db-down:
+	docker compose down -v
+
+backend:
+	go run ./cmd/server/
+
+dev:
+	docker compose up -d
+	go run ./cmd/server/
+
 build:
 	cd frontend && npm run build
 	rm -rf internal/web/build
