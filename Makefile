@@ -1,6 +1,3 @@
--include .env
-export
-
 .PHONY: dev db reset build run build-prod
 
 help:
@@ -14,23 +11,29 @@ help:
 # Development commands
 
 dev: db
+	@set -a; [ -f .env.dev ] && . ./.env.dev; set +a; \
 	@trap 'echo; echo "Stopping app servers..."; kill $$(jobs -p) 2>/dev/null; wait' INT TERM; \
-	(cd ./cmd/server && go run .) & \
+	(cd ./cmd/server && go run -tags dev .) & \
 	(cd ./frontend && npm run dev) & \
 	wait
 
+backend:
+	@set -a; [ -f .env.dev ] && . ./.env.dev; set +a; \
+	cd ./cmd/server && go run -tags dev .
+
 db:
-	docker compose up -d --wait
+	docker compose --env-file .env.dev up -d --wait
 
 reset:
-	docker compose down -v
+	docker compose --env-file .env.dev down -v
 
-# Production building commands
+# Test production building commands
 
 run: build
 	./bin/terrariadle-test
 
 build:
+	@set -a; [ -f .env.dev ] && . ./.env.production; set +a; \
 	cd frontend && npm run build
 	rm -rf internal/web/build
 	cp -r frontend/build internal/web/build

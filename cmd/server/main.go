@@ -10,6 +10,7 @@ import (
 	"sync"
 	"syscall"
 	"terrariadle-backend/internal/api"
+	"terrariadle-backend/internal/config"
 	"terrariadle-backend/internal/db"
 	"terrariadle-backend/internal/domain"
 	"terrariadle-backend/internal/jobs"
@@ -27,6 +28,9 @@ type stores struct {
 	guessCount *store.CachedGuessCountsStore
 }
 
+// Variable assigned by build flag for version number provided by GitHub
+var version = "dev"
+
 func main() {
 	if err := run(); err != nil {
 		fmt.Fprintf(os.Stderr, "error: %v\n", err)
@@ -39,21 +43,13 @@ func run() error {
 	defer stop()
 
 	// Read env variables
-	uri := os.Getenv("MONGODB_URI")
-	if uri == "" {
-		return fmt.Errorf("error: MONGODB_URI not set")
-	}
-	port := os.Getenv("SERVER_PORT")
-	if port == "" {
-		return fmt.Errorf("error: SERVER_PORT not set")
-	}
-	dbName := os.Getenv("DB_NAME")
-	if port == "" {
-		return fmt.Errorf("error: DB_NAME not set")
+	config, err := config.Load()
+	if err != nil {
+		return err
 	}
 
 	// Connect to the database
-	mongoDB, err := db.Connect(uri, dbName)
+	mongoDB, err := db.Connect(config.MongoURI, config.DBName)
 	if err != nil {
 		return fmt.Errorf("db connect: %w", err)
 	}
@@ -79,13 +75,13 @@ func run() error {
 	defer cancelJobs()
 
 	var jobsWG sync.WaitGroup
-	startBackgroundJobs(jobCtx, &jobsWG, stores)
+	startBackgroundJobs(jobCtx, &jobsWG, stores, config.ResetSchedule)
 
 	// Start up server
 	srvCtx, cancelSrv := context.WithCancel(context.Background())
 	defer cancelSrv()
 
-	srv := api.NewServer(srvCtx, ":"+port, buildServerDependencies(stores, broker))
+	srv := api.NewServer(srvCtx, ":"+config.Port, buildServerDependencies(stores, broker))
 	errCh := make(chan error, 1)
 	go func() {
 		if err := srv.Start(); err != nil && !errors.Is(err, http.ErrServerClosed) {
@@ -152,17 +148,17 @@ func buildServerDependencies(s *stores, b *domain.Broker) api.ServerDependencies
 		GuessTheNpc: services.NewGuessTheNpcGame(s.answer, s.guessCount, s.catalog, s.user),
 		Hangman:     services.NewHangmanGame(s.answer, s.guessCount, s.catalog, s.user),
 		TerraTrivia: services.NewTerraTriviaGame(s.answer, s.guessCount, s.catalog, s.user),
-		Common:      services.NewCommonServices(s.guessCount, s.user),
+		Common:      services.NewCommonServices(s.guessCount, s.answer, s.user),
 		Broker:      b,
 		FrontendFS:  web.Assets(),
 	}
 }
 
-func startBackgroundJobs(ctx context.Context, wg *sync.WaitGroup, s *stores) {
-	puzzleRefreshJob := jobs.NewPuzzleRefresh(s.answer, s.guessCount, s.catalog, s.user)
+func startBackgroundJobs(ctx context.Context, wg *sync.WaitGroup, s *stores, resetSchedule domain.NextResetFunc) {
+	puzzleRefreshJob := jobs.NewPuzzleRefresh(s.answer, s.guessCount, s.catalog, s.user, resetSchedule)
 	userFlushJob := jobs.NewUserFlush(s.user)
 
 	wg.Add(2)
-	defer func() { defer wg.Done(); go puzzleRefreshJob.Start(ctx) }()
-	defer func() { defer wg.Done(); go userFlushJob.Start(ctx) }()
+	wg.Go(func() { puzzleRefreshJob.Start(ctx) })
+	wg.Go(func() { userFlushJob.Start(ctx) })
 }

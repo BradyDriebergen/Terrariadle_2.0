@@ -4,26 +4,40 @@ import (
 	"context"
 	"terrariadle-backend/internal/domain"
 	"terrariadle-backend/internal/store"
+	"time"
 )
 
 type CommonService interface {
+	GetRemainingTime() int
 	GetGuessCount(game domain.GameMode) (int, error)
 	GetUserFinishedGames(ctx context.Context, userId string) UserGameStatuses
 }
 
 type Common struct {
 	userCache       store.UserStore
+	answerCache     store.AnswerStore
 	guessCountCache store.GuessCountsStore
 }
 
 func NewCommonServices(
 	guessCountCache store.GuessCountsStore,
+	answerCache store.AnswerStore,
 	userCache store.UserStore,
 ) *Common {
 	return &Common{
 		userCache:       userCache,
+		answerCache:     answerCache,
 		guessCountCache: guessCountCache,
 	}
+}
+
+func (s *Common) GetRemainingTime() int {
+	next := s.answerCache.GetAnswers().NextResetTime
+
+	// default to 0 if a reset is in progress
+	remaining := max(time.Until(next), 0)
+
+	return int(remaining.Seconds())
 }
 
 func (s *Common) GetGuessCount(game domain.GameMode) (int, error) {

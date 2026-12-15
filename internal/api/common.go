@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"net/http"
 	"terrariadle-backend/internal/domain"
-	"time"
 )
 
 func (s *Server) checkHealth(w http.ResponseWriter, r *http.Request) {
@@ -13,7 +12,7 @@ func (s *Server) checkHealth(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) getRemainingTime(w http.ResponseWriter, r *http.Request) {
-	remaining := int(domain.TimeUntilNextMidnight(time.Now()).Seconds())
+	remaining := s.deps.Common.GetRemainingTime()
 
 	writeJSON(w, http.StatusOK, remaining)
 }
