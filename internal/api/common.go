@@ -50,6 +50,8 @@ func (s *Server) guessCountStream(w http.ResponseWriter, r *http.Request) {
 		select {
 		case <-r.Context().Done():
 			return
+		case <-s.shutdown:
+			return
 		case event := <-ch:
 			if event.GameMode != mode {
 				continue // not our game mode, skip it

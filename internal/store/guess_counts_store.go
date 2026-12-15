@@ -117,7 +117,7 @@ func (s *CachedGuessCountsStore) increment(ctx context.Context, repoField string
 	generation := s.generation
 	s.mu.RUnlock()
 
-	// Other users' positions depend on this write, so don't let a client disconnect abort it
+	// Doesn't let a client disconnect abort the increment
 	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
 	defer cancel()
 

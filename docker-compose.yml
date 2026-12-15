@@ -1,9 +1,9 @@
 services:
   mongo:
     image: mongo:8.0
-    ports: ["${MONGO_PORT:-27017}:27017"]
+    ports: ["${MONGO_PORT}:27017"]
     environment:
-      DB_NAME: "${DB_NAME:-test}"
+      DB_NAME: "${DB_NAME}"
     volumes: 
       - mongo-data:/data/db
       - ./seed/init:/docker-entrypoint-initdb.d:ro

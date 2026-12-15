@@ -18,9 +18,6 @@ func (s *Server) newMux() http.Handler {
 
 	mux.Handle("/", s.spaHandler())
 
-	// NOTE: This is how you run the site with CORS
-	// return withCORS(mux)
-
 	return mux
 }
 
