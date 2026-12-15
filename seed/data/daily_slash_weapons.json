@@ -1,183 +1,183 @@
 [
-    {
-        "id": 333,
-        "name": "Terra Blade",
-        "weapon-type": "Sword",
-        "mode-obtained": "Hardmode",
-        "info": {
-            "image-path": "/Terra_Blade.png",
-            "damage-type": "Melee",
-            "damage": 85,
-            "use-time": "Very Fast",
-            "rarity": "Yellow",
-            "operation": "Auto",
-            "material": "Yes",
-            "obtained": [
-                "Crafting"
-            ]
-        }
-    },
-    {
-        "id": 80,
-        "name": "Copper Shortsword",
-        "weapon-type": "Shortsword",
-        "mode-obtained": "Pre-HardMode",
-        "info": {
-            "image-path": "/Copper_Shortsword.png",
-            "damage-type": "Melee",
-            "damage": 5,
-            "use-time": "Very Fast",
-            "rarity": "White",
-            "operation": "Manual",
-            "material": "Yes",
-            "obtained": [
-                "Crafting"
-            ]
-        }
-    },
-    {
-        "id": 210,
-        "name": "Minishark",
-        "weapon-type": "Gun",
-        "mode-obtained": "Pre-HardMode",
-        "info": {
-            "image-path": "/Minishark.png",
-            "damage-type": "Ranged",
-            "damage": 6,
-            "use-time": "Insanely Fast",
-            "rarity": "Green",
-            "operation": "Auto",
-            "material": "Yes",
-            "obtained": [
-                "Buy"
-            ]
-        }
-    },
-    {
-        "id": 87,
-        "name": "Daedalus Stormbow",
-        "weapon-type": "Bow",
-        "mode-obtained": "Hardmode",
-        "info": {
-            "image-path": "/Daedalus_Stormbow.png",
-            "damage-type": "Ranged",
-            "damage": 38,
-            "use-time": "Very Fast",
-            "rarity": "Light Purple",
-            "operation": "Auto",
-            "material": "No",
-            "obtained": [
-                "Drop"
-            ]
-        }
-    },
-    {
-        "id": 379,
-        "name": "Wand of Sparking",
-        "weapon-type": "Wand",
-        "mode-obtained": "Pre-HardMode",
-        "info": {
-            "image-path": "/Wand_of_Sparking.png",
-            "damage-type": "Magic",
-            "damage": 14,
-            "use-time": "Average",
-            "rarity": "Blue",
-            "operation": "Manual",
-            "material": "Yes",
-            "obtained": [
-                "Chest"
-            ]
-        }
-    },
-    {
-        "id": 184,
-        "name": "Last Prism",
-        "weapon-type": "Magic Trinket",
-        "mode-obtained": "Hardmode",
-        "info": {
-            "image-path": "/Last_Prism.png",
-            "damage-type": "Magic",
-            "damage": 100,
-            "use-time": "Very Fast",
-            "rarity": "Red",
-            "operation": "Manual",
-            "material": "No",
-            "obtained": [
-                "Drop"
-            ]
-        }
-    },
-    {
-        "id": 1,
-        "name": "Abigail's Flower",
-        "weapon-type": "Summoning Weapon",
-        "mode-obtained": "Pre-HardMode",
-        "info": {
-            "image-path": "/Abigails_Flower.png",
-            "damage-type": "Summon",
-            "damage": 6,
-            "use-time": "Very Slow",
-            "rarity": "Orange",
-            "operation": "Auto",
-            "material": "No",
-            "obtained": [
-                "Background Object"
-            ]
-        }
-    },
-    {
-        "id": 319,
-        "name": "Stardust Dragon Staff",
-        "weapon-type": "Summoning Weapon",
-        "mode-obtained": "Hardmode",
-        "info": {
-            "image-path": "/Stardust_Dragon_Staff.png",
-            "damage-type": "Summon",
-            "damage": 40,
-            "use-time": "Very Slow",
-            "rarity": "Red",
-            "operation": "Auto",
-            "material": "No",
-            "obtained": [
-                "Crafting"
-            ]
-        }
-    },
-    {
-        "id": 77,
-        "name": "Cool Whip",
-        "weapon-type": "Whip",
-        "mode-obtained": "Hardmode",
-        "info": {
-            "image-path": "/Cool_Whip.png",
-            "damage-type": "Summon",
-            "damage": 45,
-            "use-time": "Average",
-            "rarity": "Light Red",
-            "operation": "Manual",
-            "material": "No",
-            "obtained": [
-                "Crafting"
-            ]
-        }
-    },
-    {
-        "id": 148,
-        "name": "Grenade",
-        "weapon-type": "Throwable",
-        "mode-obtained": "Pre-HardMode",
-        "info": {
-            "image-path": "/Grenade.png",
-            "damage-type": "Ranged",
-            "damage": 60,
-            "use-time": "Very Slow",
-            "rarity": "White",
-            "operation": "Manual",
-            "material": "Yes",
-            "obtained": [
-                "Buy",
-                "Chest"
-            ]
-        }
+  {
+    "id": 333,
+    "name": "Terra Blade",
+    "weapon-type": "Sword",
+    "mode-obtained": "Hardmode",
+    "info": {
+      "image-path": "/Terra_Blade.png",
+      "damage-type": "Melee",
+      "damage": 85,
+      "use-time": "Very Fast",
+      "rarity": "Yellow",
+      "operation": "Auto",
+      "material": "Yes",
+      "obtained": [
+        "Crafting"
+      ]
     }
+  },
+  {
+    "id": 80,
+    "name": "Copper Shortsword",
+    "weapon-type": "Shortsword",
+    "mode-obtained": "Pre-HardMode",
+    "info": {
+      "image-path": "/Copper_Shortsword.png",
+      "damage-type": "Melee",
+      "damage": 5,
+      "use-time": "Very Fast",
+      "rarity": "White",
+      "operation": "Manual",
+      "material": "Yes",
+      "obtained": [
+        "Crafting"
+      ]
+    }
+  },
+  {
+    "id": 210,
+    "name": "Minishark",
+    "weapon-type": "Gun",
+    "mode-obtained": "Pre-HardMode",
+    "info": {
+      "image-path": "/Minishark.png",
+      "damage-type": "Ranged",
+      "damage": 6,
+      "use-time": "Insanely Fast",
+      "rarity": "Green",
+      "operation": "Auto",
+      "material": "Yes",
+      "obtained": [
+        "Buy"
+      ]
+    }
+  },
+  {
+    "id": 87,
+    "name": "Daedalus Stormbow",
+    "weapon-type": "Bow",
+    "mode-obtained": "Hardmode",
+    "info": {
+      "image-path": "/Daedalus_Stormbow.png",
+      "damage-type": "Ranged",
+      "damage": 38,
+      "use-time": "Very Fast",
+      "rarity": "Light Purple",
+      "operation": "Auto",
+      "material": "No",
+      "obtained": [
+        "Drop"
+      ]
+    }
+  },
+  {
+    "id": 379,
+    "name": "Wand of Sparking",
+    "weapon-type": "Wand",
+    "mode-obtained": "Pre-HardMode",
+    "info": {
+      "image-path": "/Wand_of_Sparking.png",
+      "damage-type": "Magic",
+      "damage": 14,
+      "use-time": "Average",
+      "rarity": "Blue",
+      "operation": "Manual",
+      "material": "Yes",
+      "obtained": [
+        "Chest"
+      ]
+    }
+  },
+  {
+    "id": 184,
+    "name": "Last Prism",
+    "weapon-type": "Magic Trinket",
+    "mode-obtained": "Hardmode",
+    "info": {
+      "image-path": "/Last_Prism.png",
+      "damage-type": "Magic",
+      "damage": 100,
+      "use-time": "Very Fast",
+      "rarity": "Red",
+      "operation": "Manual",
+      "material": "No",
+      "obtained": [
+        "Drop"
+      ]
+    }
+  },
+  {
+    "id": 1,
+    "name": "Abigail's Flower",
+    "weapon-type": "Summoning Weapon",
+    "mode-obtained": "Pre-HardMode",
+    "info": {
+      "image-path": "/Abigails_Flower.png",
+      "damage-type": "Summon",
+      "damage": 6,
+      "use-time": "Very Slow",
+      "rarity": "Orange",
+      "operation": "Auto",
+      "material": "No",
+      "obtained": [
+        "Background Object"
+      ]
+    }
+  },
+  {
+    "id": 319,
+    "name": "Stardust Dragon Staff",
+    "weapon-type": "Summoning Weapon",
+    "mode-obtained": "Hardmode",
+    "info": {
+      "image-path": "/Stardust_Dragon_Staff.png",
+      "damage-type": "Summon",
+      "damage": 40,
+      "use-time": "Very Slow",
+      "rarity": "Red",
+      "operation": "Auto",
+      "material": "No",
+      "obtained": [
+        "Crafting"
+      ]
+    }
+  },
+  {
+    "id": 77,
+    "name": "Cool Whip",
+    "weapon-type": "Whip",
+    "mode-obtained": "Hardmode",
+    "info": {
+      "image-path": "/Cool_Whip.png",
+      "damage-type": "Summon",
+      "damage": 45,
+      "use-time": "Average",
+      "rarity": "Light Red",
+      "operation": "Manual",
+      "material": "No",
+      "obtained": [
+        "Crafting"
+      ]
+    }
+  },
+  {
+    "id": 148,
+    "name": "Grenade",
+    "weapon-type": "Throwable",
+    "mode-obtained": "Pre-HardMode",
+    "info": {
+      "image-path": "/Grenade.png",
+      "damage-type": "Ranged",
+      "damage": 60,
+      "use-time": "Very Slow",
+      "rarity": "White",
+      "operation": "Manual",
+      "material": "Yes",
+      "obtained": [
+        "Buy",
+        "Chest"
+      ]
+    }
+  }
 ]

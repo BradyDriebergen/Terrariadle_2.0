@@ -1,0 +1,27 @@
+[
+  {
+    "name": "Angry Bones",
+    "image_path": "/Angry Bones.png",
+    "id": 1
+  },
+  {
+    "name": "Blazing Wheel",
+    "image_path": "/Blazing Wheel.png",
+    "id": 3
+  },
+  {
+    "name": "Blue Jellyfish",
+    "image_path": "/Blue Jellyfish.png",
+    "id": 5
+  },
+  {
+    "name": "Crimera",
+    "image_path": "/Crimera.png",
+    "id": 12
+  },
+  {
+    "name": "Cyan Beetle",
+    "image_path": "/Cyan Beetle.png",
+    "id": 15
+  }
+]
