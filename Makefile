@@ -1,18 +1,12 @@
 -include .env
 export
 
-db-up:
-	docker compose up -d
-
-db-down:
-	docker compose down -v
-
-backend:
-	go run ./cmd/server/
-
 dev:
-	docker compose up -d
+	docker compose up -d --wait
 	go run ./cmd/server/
+
+reset:
+	docker compose down -v
 
 build:
 	cd frontend && npm run build

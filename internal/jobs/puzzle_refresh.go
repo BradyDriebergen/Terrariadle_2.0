@@ -56,7 +56,11 @@ func (j *PuzzleRefreshJob) Start(ctx context.Context) {
 	}
 }
 
-func (j *PuzzleRefreshJob) refresh(ctx context.Context) {
+func (j *PuzzleRefreshJob) refresh(parent context.Context) {
+	// Lets the refresh job finish if shutdown signal is made
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(parent), 30*time.Second)
+	defer cancel()
+
 	now := time.Now()
 
 	j.answerStore.UpsertAnswers(ctx, domain.DailyAnswers{
@@ -70,6 +74,5 @@ func (j *PuzzleRefreshJob) refresh(ctx context.Context) {
 	})
 
 	j.guessCountStore.ResetGuessCounts(ctx)
-
 	j.userStore.DropAllUsers(ctx)
 }

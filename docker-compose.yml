@@ -1,11 +1,18 @@
 services:
   mongo:
     image: mongo:8.0
-    ports: ["27017:27017"]
-    volumes: [mongo-data:/data/db]
+    ports: ["${MONGO_PORT:-27017}:27017"]
+    environment:
+      DB_NAME: "${DB_NAME:-test}"
+    volumes: 
+      - mongo-data:/data/db
+      - ./seed/init:/docker-entrypoint-initdb.d:ro
+      - ./seed/data:/seed-data:ro
     healthcheck:
       test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
       interval: 5s
-      retries: 15
+      timeout: 5s
+      retries: 5
+      start_period: 10s
 volumes:
   mongo-data:

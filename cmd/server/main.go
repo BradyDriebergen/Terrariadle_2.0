@@ -47,9 +47,13 @@ func run() error {
 	if port == "" {
 		return fmt.Errorf("error: SERVER_PORT not set")
 	}
+	dbName := os.Getenv("DB_NAME")
+	if port == "" {
+		return fmt.Errorf("error: DB_NAME not set")
+	}
 
 	// Connect to the database
-	mongoDB, err := db.Connect(uri, "terrariadle")
+	mongoDB, err := db.Connect(uri, dbName)
 	if err != nil {
 		return fmt.Errorf("db connect: %w", err)
 	}
@@ -99,8 +103,8 @@ func run() error {
 	}
 
 	fmt.Printf("shutting down\n")
-	cancelSrv()
 
+	cancelSrv()
 	shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	if err := srv.Shutdown(shutdownCtx); err != nil {

@@ -27,7 +27,9 @@ func (j *UserFlushJob) Start(ctx context.Context) {
 			}
 			j.userStore.EvictStale()
 		case <-ctx.Done():
-			if err := j.userStore.FlushDirty(context.Background()); err != nil {
+			flushCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 10*time.Second)
+			defer cancel()
+			if err := j.userStore.FlushDirty(flushCtx); err != nil {
 				log.Printf("final flush error: %v", err)
 			}
 			return
