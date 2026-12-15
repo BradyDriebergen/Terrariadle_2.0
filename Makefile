@@ -1,12 +1,34 @@
 -include .env
 export
 
-dev:
+.PHONY: dev db reset build run build-prod
+
+help:
+	@echo "dev            Starts a development environment; running a docker database, frontend, and backend"
+	@echo "db             Builds and seeds the docker database for development"	
+	@echo "reset          Composes down and removes the docker database"
+	@echo "run            Builds and runs the application in a production-like single binary"
+	@echo "build          Builds the single binary locally"
+	@echo "build-prod     Builds the project for production servers"
+
+# Development commands
+
+dev: db
+	@trap 'echo; echo "Stopping app servers..."; kill $$(jobs -p) 2>/dev/null; wait' INT TERM; \
+	(cd ./cmd/server && go run .) & \
+	(cd ./frontend && npm run dev) & \
+	wait
+
+db:
 	docker compose up -d --wait
-	go run ./cmd/server/
 
 reset:
 	docker compose down -v
+
+# Production building commands
+
+run: build
+	./bin/terrariadle-test
 
 build:
 	cd frontend && npm run build
@@ -14,8 +36,7 @@ build:
 	cp -r frontend/build internal/web/build
 	go build -ldflags "-X main.version=$$(git describe --tags --always --dirty)" -o bin/terrariadle-test .
 
-run:
-	./bin/terrariadle-test
+# Deployment commands
 
 build-prod:
 	cd frontend && npm run build
