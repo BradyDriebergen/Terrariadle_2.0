@@ -12,14 +12,10 @@ help:
 
 dev: db
 	@set -a; [ -f .env.dev ] && . ./.env.dev; set +a; \
-	@trap 'echo; echo "Stopping app servers..."; kill $$(jobs -p) 2>/dev/null; wait' INT TERM; \
+	trap 'echo; echo "Stopping servers..."; kill $$(jobs -p) 2>/dev/null; wait' INT TERM; \
 	(cd ./cmd/server && go run -tags dev .) & \
 	(cd ./frontend && npm run dev) & \
 	wait
-
-backend:
-	@set -a; [ -f .env.dev ] && . ./.env.dev; set +a; \
-	cd ./cmd/server && go run -tags dev .
 
 db:
 	docker compose --env-file .env.dev up -d --wait
@@ -29,15 +25,15 @@ reset:
 
 # Test production building commands
 
-run: build
-	./bin/terrariadle-test
+run: db build
+	@set -a; [ -f .env.production ] && . ./.env.production; set +a; \
+	exec ./bin/terrariadle-test
 
 build:
-	@set -a; [ -f .env.dev ] && . ./.env.production; set +a; \
 	cd frontend && npm run build
 	rm -rf internal/web/build
 	cp -r frontend/build internal/web/build
-	go build -ldflags "-X main.version=$$(git describe --tags --always --dirty)" -o bin/terrariadle-test .
+	go build -ldflags "-X main.version=$$(git describe --tags --always --dirty)" -o bin/terrariadle-test ./cmd/server
 
 # Deployment commands
 

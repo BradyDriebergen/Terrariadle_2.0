@@ -89,7 +89,7 @@ func run() error {
 		}
 	}()
 
-	fmt.Printf("Starting Terrariadle, listening on port :8080\n")
+	fmt.Printf("Starting Terrariadle, listening on port :%s\n", config.Port)
 
 	select {
 	case err := <-errCh:
@@ -107,10 +107,12 @@ func run() error {
 		return fmt.Errorf("shutdown error: %w", err)
 	}
 
+	fmt.Printf("Server shutdown, moving onto jobs\n")
+
 	cancelJobs()
 	jobsWG.Wait()
 
-	fmt.Println("server stopped cleanly")
+	fmt.Printf("server stopped cleanly\n")
 	return nil
 }
 
@@ -158,7 +160,6 @@ func startBackgroundJobs(ctx context.Context, wg *sync.WaitGroup, s *stores, res
 	puzzleRefreshJob := jobs.NewPuzzleRefresh(s.answer, s.guessCount, s.catalog, s.user, resetSchedule)
 	userFlushJob := jobs.NewUserFlush(s.user)
 
-	wg.Add(2)
 	wg.Go(func() { puzzleRefreshJob.Start(ctx) })
 	wg.Go(func() { userFlushJob.Start(ctx) })
 }

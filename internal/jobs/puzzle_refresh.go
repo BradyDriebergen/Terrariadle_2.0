@@ -40,7 +40,7 @@ func (j *PuzzleRefreshJob) Start(ctx context.Context) {
 
 	// If a reset was missed (e.g. server was down at midnight), refresh immediately.
 	if next.Before(time.Now()) {
-		j.refresh(ctx)
+		next = j.refresh(ctx)
 	}
 
 	for {
