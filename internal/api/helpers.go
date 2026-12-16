@@ -26,7 +26,7 @@ func handleError(w http.ResponseWriter, err error) {
 	if appErr, ok := errors.AsType[*domain.AppError](err); ok {
 		switch appErr.Code {
 		case domain.ErrUsrNotFound:
-			writeError(w, http.StatusUnauthorized, appErr.Message)
+			writeError(w, http.StatusUnauthorized, appErr.Message+appErr.Err.Error())
 		case domain.ErrNotFound:
 			writeError(w, http.StatusNotFound, appErr.Message)
 		case domain.ErrConflict:

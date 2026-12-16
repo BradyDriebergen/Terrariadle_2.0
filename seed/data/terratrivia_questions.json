@@ -1,0 +1,166 @@
+[
+  {
+    "id": 13,
+    "answer": "DRILL",
+    "clue": "Hardmode pickaxe variant",
+    "chunks": [
+      "DRI",
+      "LL"
+    ],
+    "chunkCount": 2
+  },
+  {
+    "id": 12,
+    "answer": "HOOK",
+    "clue": "Tool that helps with navigating terrain",
+    "chunks": [
+      "HO",
+      "OK"
+    ],
+    "chunkCount": 2
+  },
+  {
+    "id": 19,
+    "answer": "DESERT",
+    "clue": "Biome containing pyramids and oasises",
+    "chunks": [
+      "DES",
+      "ERT"
+    ],
+    "chunkCount": 2
+  },
+  {
+    "id": 288,
+    "answer": "ANGLERFISH",
+    "clue": "Hardmode swimming enemy",
+    "chunks": [
+      "ANGL",
+      "ERFI",
+      "SH"
+    ],
+    "chunkCount": 3
+  },
+  {
+    "id": 707,
+    "answer": "HAMAXE",
+    "clue": "Tool that can break trees and walls",
+    "chunks": [
+      "HA",
+      "MA",
+      "XE"
+    ],
+    "chunkCount": 3
+  },
+  {
+    "id": 708,
+    "answer": "AXEARANG",
+    "clue": "Boomerang that chops trees",
+    "chunks": [
+      "AX",
+      "EAR",
+      "ANG"
+    ],
+    "chunkCount": 3
+  },
+  {
+    "id": 715,
+    "answer": "ROCKFISH",
+    "clue": "Hammer aquired from fishing",
+    "chunks": [
+      "ROC",
+      "KF",
+      "ISH"
+    ],
+    "chunkCount": 3
+  },
+  {
+    "id": 717,
+    "answer": "HAEMORRHAXE",
+    "clue": "Blood moon tool",
+    "chunks": [
+      "HAE",
+      "MORR",
+      "HAXE"
+    ],
+    "chunkCount": 3
+  },
+  {
+    "id": 718,
+    "answer": "WRENCH",
+    "clue": "Tool used to place wire",
+    "chunks": [
+      "WR",
+      "EN",
+      "CH"
+    ],
+    "chunkCount": 3
+  },
+  {
+    "id": 705,
+    "answer": "ORICHALCUM",
+    "clue": "Hardmode crafting metal",
+    "chunks": [
+      "ORI",
+      "CHAL",
+      "CUM"
+    ],
+    "chunkCount": 3
+  },
+  {
+    "id": 726,
+    "answer": "SAPPHIRE",
+    "clue": "Blue gem",
+    "chunks": [
+      "SAP",
+      "PH",
+      "IRE"
+    ],
+    "chunkCount": 3
+  },
+  {
+    "id": 729,
+    "answer": "STATICHOOK",
+    "clue": "Hook that keeps the player in place",
+    "chunks": [
+      "STA",
+      "TICH",
+      "OOK"
+    ],
+    "chunkCount": 3
+  },
+  {
+    "id": 732,
+    "answer": "MAGICMIRROR",
+    "clue": "Gazing into this returns you home",
+    "chunks": [
+      "MAGI",
+      "CMI",
+      "RROR"
+    ],
+    "chunkCount": 3
+  },
+  {
+    "id": 504,
+    "answer": "TRAGICUMBRELLA",
+    "clue": "Weapon bought at a graveyard",
+    "chunks": [
+      "TRAG",
+      "ICUM",
+      "BRE",
+      "LLA"
+    ],
+    "chunkCount": 4
+  },
+  {
+    "id": 506,
+    "answer": "MANDIBLEBLADE",
+    "clue": "Weapon dropped from Antlions",
+    "chunks": [
+      "MAN",
+      "DIB",
+      "LEBL",
+      "ADE"
+    ],
+    "chunkCount": 4
+  }
+]

@@ -12,7 +12,7 @@ func (s *Server) initializeNpcGame(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	result, err := s.guessTheNpc.InitializeGame(r.Context(), userID)
+	result, err := s.deps.GuessTheNpc.InitializeGame(r.Context(), userID)
 	if err != nil {
 		handleError(w, err)
 		return
@@ -24,7 +24,7 @@ func (s *Server) initializeNpcGame(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) getNpcSearchItems(w http.ResponseWriter, r *http.Request) {
-	result := s.guessTheNpc.GetSearchableNpcs()
+	result := s.deps.GuessTheNpc.GetSearchableNpcs()
 
 	if err := writeJSON(w, http.StatusOK, result); err != nil {
 		// Add logger later
@@ -42,7 +42,7 @@ func (s *Server) checkNpcGuess(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	result, err := s.guessTheNpc.CheckGuess(r.Context(), payload.UserID, payload.Guess)
+	result, err := s.deps.GuessTheNpc.CheckGuess(r.Context(), payload.UserID, payload.Guess)
 	if err != nil {
 		handleError(w, err)
 		return
@@ -60,7 +60,7 @@ func (s *Server) getNpcWinningData(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	result, err := s.guessTheNpc.GetWinningData(r.Context(), userID)
+	result, err := s.deps.GuessTheNpc.GetWinningData(r.Context(), userID)
 	if err != nil {
 		handleError(w, err)
 		return
@@ -82,7 +82,7 @@ func (s *Server) checkNpcNameGuess(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	result, err := s.guessTheNpc.CheckName(r.Context(), payload.UserID, payload.Guess)
+	result, err := s.deps.GuessTheNpc.CheckName(r.Context(), payload.UserID, payload.Guess)
 	if err != nil {
 		handleError(w, err)
 		return

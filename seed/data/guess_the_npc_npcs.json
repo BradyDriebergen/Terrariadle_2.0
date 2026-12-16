@@ -1,0 +1,80 @@
+[
+  {
+    "id": 3,
+    "npc": "Nurse",
+    "npc-path": "/Nurse.png",
+    "quotes": [
+      "Turn your head and cough.",
+      "That's not the biggest I've ever seen... Yes, I've seen bigger wounds for sure."
+    ],
+    "names": [
+      "Abigail",
+      "Allison"
+    ]
+  },
+  {
+    "id": 18,
+    "npc": "Party Girl",
+    "npc-path": "/Party_Girl.png",
+    "quotes": [
+      "We have to talk. It's... it's about parties.",
+      "I can't decide what I like more: parties, or after-parties."
+    ],
+    "names": [
+      "Amanda",
+      "Bailey"
+    ]
+  },
+  {
+    "id": 20,
+    "npc": "Tax Collector",
+    "npc-path": "/Tax_Collector.png",
+    "quotes": [
+      "...two barrels of molasses, plus -- Oh, nevermind that, you're here. Here's your money.",
+      "What does a man have to do to be left alone in this place? Go bugger someone less busy!"
+    ],
+    "names": [
+      "Agnew",
+      "Blanton"
+    ]
+  },
+  {
+    "id": 26,
+    "npc": "Traveling Merchant",
+    "npc-path": "/Traveling_Merchant.png",
+    "quotes": [
+      "I sell wares from places that might not even exist!",
+      "A thrift shop?  No, I am only selling the highest quality items on the market."
+    ],
+    "names": [
+      "Abraham",
+      "Aedan"
+    ]
+  },
+  {
+    "id": 22,
+    "npc": "Pirate",
+    "npc-path": "/Pirate.png",
+    "quotes": [
+      "Stay off me booty, ya scallywag!",
+      "I'm no landlubber, but it's better to have lubbed and lost than never to have lubbed at all."
+    ],
+    "names": [
+      "Black Beard",
+      "Captain Bullywort"
+    ]
+  },
+  {
+    "id": 10,
+    "npc": "Golfer",
+    "npc-path": "/Golfer.png",
+    "quotes": [
+      "I'm not the type to scream and thrash around just because my ball lands in the water. I stay calm, and collected, and focus on the next shot.",
+      "An early bird catches the worm, but an early hole catches the birdie."
+    ],
+    "names": [
+      "Arnie Palmfrond",
+      "Billy Bones"
+    ]
+  }
+]

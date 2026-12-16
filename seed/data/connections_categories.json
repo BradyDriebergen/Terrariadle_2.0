@@ -1,0 +1,177 @@
+[
+  {
+    "id": 9,
+    "category": "Buyable Accessories",
+    "options": [
+      "Rocket Boots",
+      "Toolbelt",
+      "Leaf Wings",
+      "Pygmy Necklace",
+      "Hercules Beetle",
+      "Mechanical Lense",
+      "Spectre Goggles"
+    ]
+  },
+  {
+    "id": 20,
+    "category": "Boots",
+    "options": [
+      "Hermes",
+      "Flurry",
+      "Sailfish",
+      "Dunerider",
+      "Amphibian",
+      "Spectre",
+      "Fairy",
+      "Hellfire",
+      "Lightning",
+      "Frostspark",
+      "Terraspark",
+      "Water Walking",
+      "Rocket",
+      "Flower"
+    ]
+  },
+  {
+    "id": 25,
+    "category": "Nonconventional Tools",
+    "options": [
+      "The Axe",
+      "Sawtooth Shark",
+      "Reaver Shark",
+      "Rockfish"
+    ]
+  },
+  {
+    "id": 6,
+    "category": "Magic Guns",
+    "options": [
+      "Bee Gun",
+      "Bubble Gun",
+      "Charged Blaster Cannon",
+      "Gray Zapinator",
+      "Heat Ray",
+      "Laser Machinegun",
+      "Laser Rifle",
+      "Orange Zapinator",
+      "Rainbow Gun",
+      "Space Gun",
+      "Wasp Gun"
+    ]
+  },
+  {
+    "id": 38,
+    "category": "Items The Merchant Sells",
+    "options": [
+      "Piggy Bank",
+      "Bug Net",
+      "Safe",
+      "Disco Ball",
+      "Sickle",
+      "Drum Set",
+      "Mining Helmet",
+      "Marshmallow"
+    ]
+  },
+  {
+    "id": 44,
+    "category": "Items The Party Girl Sells",
+    "options": [
+      "Confetti",
+      "Smoke Bomb",
+      "Bubble Machine",
+      "Bubble Wand",
+      "Beach Ball",
+      "Fireworks",
+      "Party Hat",
+      "Celebration"
+    ]
+  },
+  {
+    "id": 46,
+    "category": "Items The Pirate Sells",
+    "options": [
+      "Cannon",
+      "Pirate Set",
+      "Sail",
+      "Parrot Cracker",
+      "Bunny Cannon",
+      "Explosive Bunny"
+    ]
+  },
+  {
+    "id": 51,
+    "category": "Minecarts",
+    "options": [
+      "Mecanical",
+      "Minecarp",
+      "Ladybug",
+      "Sunflower",
+      "Shroom",
+      "Meowmere",
+      "The Dutchman",
+      "Coffin",
+      "Digging Molecart",
+      "Fart"
+    ]
+  },
+  {
+    "id": 58,
+    "category": "Gold Chest Loot",
+    "options": [
+      "Band of Regeneration",
+      "Magic Mirror",
+      "Cloud in a Bottle",
+      "Hermes Boots",
+      "Mace",
+      "Enchanted Boomerang",
+      "Shoe Spikes",
+      "Flare Gun",
+      "Extractinator"
+    ]
+  },
+  {
+    "id": 59,
+    "category": "Wood Chest Loot",
+    "options": [
+      "Spear",
+      "Blowpipe",
+      "Wooden Boomerang",
+      "Aglet",
+      "Climbing Claws",
+      "Umbrella",
+      "Wand of Sparking",
+      "Radar",
+      "Step Stool"
+    ]
+  },
+  {
+    "id": 60,
+    "category": "Ivy Chest Loot",
+    "options": [
+      "Feral Claws",
+      "Anklet of the Wind",
+      "Staff of Regrowth",
+      "Boomstick",
+      "Flower Boots",
+      "Fiberglass Fishing Pole"
+    ]
+  },
+  {
+    "id": 66,
+    "category": "Present Drops",
+    "options": [
+      "Coal",
+      "Snow Globe",
+      "Red Ryder",
+      "Candy Cane Sword",
+      "Fruitcake Chakram",
+      "Handwarmer",
+      "Holly",
+      "Ugly Sweater",
+      "Eggnog",
+      "Star Anise",
+      "Candy Cane Block"
+    ]
+  }
+]

@@ -1,26 +1,28 @@
 package domain
 
-import "time"
+import (
+	"fmt"
+	"time"
+)
 
-// Returns the start of the next day in t's location.
+// NextResetFunc returns the next reset time after `now`.
+type NextResetFunc func(now time.Time) time.Time
+
+func DailyAtMidnight(now time.Time) time.Time {
+	return NextMidnight(now)
+}
+
+func Every(d time.Duration) NextResetFunc {
+	if d <= 0 {
+		panic(fmt.Sprintf("Every: non-positive interval %s", d))
+	}
+
+	return func(now time.Time) time.Time { return now.Truncate(d).Add(d) }
+}
+
 func NextMidnight(t time.Time) time.Time {
-	// Midnight at the *start* of the next day in the same location.
+	// Midnight at the start of the next day in the same location.
 	y, m, d := t.Date()
 	loc := t.Location()
 	return time.Date(y, m, d+1, 0, 0, 0, 0, loc)
-}
-
-// Returns the duration until the next midnight from t.
-func TimeUntilNextMidnight(t time.Time) time.Duration {
-	return NextMidnight(t).Sub(t)
-}
-
-// Returns the duration until the next midnight from now.
-func TimeUntilNextMidnightFromNow() time.Duration {
-	return TimeUntilNextMidnight(time.Now())
-}
-
-// Used for testing, get's the duration `second` seconds from now
-func NextIn(seconds int) time.Duration {
-    return time.Duration(seconds) * time.Second
 }

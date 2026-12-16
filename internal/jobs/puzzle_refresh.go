@@ -13,6 +13,7 @@ type PuzzleRefreshJob struct {
 	guessCountStore store.GuessCountsStore
 	catalogStore    store.CatalogStore
 	userStore       store.UserStore
+	nextReset       domain.NextResetFunc
 	rng             *rand.Rand
 }
 
@@ -21,6 +22,7 @@ func NewPuzzleRefresh(
 	gcs store.GuessCountsStore,
 	cs store.CatalogStore,
 	us store.UserStore,
+	nextReset domain.NextResetFunc,
 ) *PuzzleRefreshJob {
 
 	return &PuzzleRefreshJob{
@@ -28,36 +30,36 @@ func NewPuzzleRefresh(
 		catalogStore:    cs,
 		guessCountStore: gcs,
 		userStore:       us,
+		nextReset:       nextReset,
 		rng:             rand.New(rand.NewSource(time.Now().UnixNano())),
 	}
 }
 
 func (j *PuzzleRefreshJob) Start(ctx context.Context) {
-	// If we missed a reset (e.g. server was down at midnight), refresh immediately.
-	if j.answerStore.GetAnswers().NextResetTime.Before(time.Now()) {
-		j.refresh(ctx)
+	next := j.answerStore.GetAnswers().NextResetTime
+
+	// If a reset was missed (e.g. server was down at midnight), refresh immediately.
+	if next.Before(time.Now()) {
+		next = j.refresh(ctx)
 	}
 
-	// Testing method for refreshing on startup
-	// j.refresh((ctx))
-
 	for {
-		waitDur := domain.TimeUntilNextMidnightFromNow()
-
-		// Used for testing refresh
-		// waitDur := domain.NextIn(20)
-
 		select {
 		case <-ctx.Done():
 			return
-		case <-time.After(waitDur):
-			j.refresh(ctx)
+		case <-time.After(time.Until(next)):
+			next = j.refresh(ctx)
 		}
 	}
 }
 
-func (j *PuzzleRefreshJob) refresh(ctx context.Context) {
+func (j *PuzzleRefreshJob) refresh(parent context.Context) time.Time {
+	// Lets the refresh job finish if shutdown signal is made
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(parent), 30*time.Second)
+	defer cancel()
+
 	now := time.Now()
+	next := j.nextReset(now)
 
 	j.answerStore.UpsertAnswers(ctx, domain.DailyAnswers{
 		DailySlash:    j.refreshWeapons(),
@@ -66,10 +68,11 @@ func (j *PuzzleRefreshJob) refresh(ctx context.Context) {
 		Hangman:       j.refreshEnemy(),
 		TerraTrivia:   j.refreshTriviaQuestions(),
 		ResetTime:     now,
-		NextResetTime: domain.NextMidnight(now),
+		NextResetTime: next,
 	})
 
 	j.guessCountStore.ResetGuessCounts(ctx)
-
 	j.userStore.DropAllUsers(ctx)
+
+	return next
 }

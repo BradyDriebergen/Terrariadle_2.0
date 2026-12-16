@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"net/http"
 	"terrariadle-backend/internal/domain"
-	"time"
 )
 
 func (s *Server) checkHealth(w http.ResponseWriter, r *http.Request) {
@@ -13,7 +12,7 @@ func (s *Server) checkHealth(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) getRemainingTime(w http.ResponseWriter, r *http.Request) {
-	remaining := int(domain.TimeUntilNextMidnight(time.Now()).Seconds())
+	remaining := s.deps.Common.GetRemainingTime()
 
 	writeJSON(w, http.StatusOK, remaining)
 }
@@ -36,11 +35,11 @@ func (s *Server) guessCountStream(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	ch := s.broker.Subscribe()
-	defer s.broker.Unsubscribe(ch)
+	ch := s.deps.Broker.Subscribe()
+	defer s.deps.Broker.Unsubscribe(ch)
 
 	// Ignore error because it's already accounted for
-	initialCount, _ := s.common.GetGuessCount(mode)
+	initialCount, _ := s.deps.Common.GetGuessCount(mode)
 	initialEvent := domain.GuessCountEvent{GameMode: mode, Count: initialCount}
 	data, _ := json.Marshal(initialEvent)
 	fmt.Fprintf(w, "data: %s\n\n", data)
@@ -49,6 +48,8 @@ func (s *Server) guessCountStream(w http.ResponseWriter, r *http.Request) {
 	for {
 		select {
 		case <-r.Context().Done():
+			return
+		case <-s.shutdown:
 			return
 		case event := <-ch:
 			if event.GameMode != mode {
@@ -68,7 +69,7 @@ func (s *Server) getUserGameStatuses(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	result := s.common.GetUserFinishedGames(r.Context(), userID)
+	result := s.deps.Common.GetUserFinishedGames(r.Context(), userID)
 
 	if err := writeJSON(w, http.StatusOK, result); err != nil {
 		// Add logger later
