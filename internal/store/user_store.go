@@ -17,7 +17,7 @@ type UserStore interface {
 	UpsertUser(ctx context.Context, user domain.User) error
 	DropAllUsers(ctx context.Context) error
 	FlushDirty(ctx context.Context) error
-	EvictStale()
+	EvictStale() int
 	LockUser(userID string) (unlock func())
 }
 
@@ -131,16 +131,20 @@ func (s *CachedUserStore) FlushDirty(ctx context.Context) error {
 	return nil
 }
 
-func (s *CachedUserStore) EvictStale() {
+func (s *CachedUserStore) EvictStale() int {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
+	userCount := len(s.userCache)
 	cutoff := time.Now().Add(-1 * time.Hour)
+
 	for userID, entry := range s.userCache {
 		if entry.LastSeen.Before(cutoff) {
 			delete(s.userCache, userID)
 		}
 	}
+
+	return userCount
 }
 
 // LockUser serializes read-modify-write requests for a single user (double-clicks, multiple tabs).

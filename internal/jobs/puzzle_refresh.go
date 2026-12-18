@@ -2,6 +2,7 @@ package jobs
 
 import (
 	"context"
+	"log/slog"
 	"math/rand"
 	"terrariadle-backend/internal/domain"
 	"terrariadle-backend/internal/store"
@@ -9,6 +10,7 @@ import (
 )
 
 type PuzzleRefreshJob struct {
+	log             *slog.Logger
 	answerStore     store.AnswerStore
 	guessCountStore store.GuessCountsStore
 	catalogStore    store.CatalogStore
@@ -26,6 +28,7 @@ func NewPuzzleRefresh(
 ) *PuzzleRefreshJob {
 
 	return &PuzzleRefreshJob{
+		log:             slog.Default().With("job", "daily_refresh"),
 		answerStore:     as,
 		catalogStore:    cs,
 		guessCountStore: gcs,
@@ -36,6 +39,8 @@ func NewPuzzleRefresh(
 }
 
 func (j *PuzzleRefreshJob) Start(ctx context.Context) {
+	j.log.Info("job started")
+
 	next := j.answerStore.GetAnswers().NextResetTime
 
 	// If a reset was missed (e.g. server was down at midnight), refresh immediately.
@@ -46,6 +51,7 @@ func (j *PuzzleRefreshJob) Start(ctx context.Context) {
 	for {
 		select {
 		case <-ctx.Done():
+			j.log.Info("job stopped")
 			return
 		case <-time.After(time.Until(next)):
 			next = j.refresh(ctx)
@@ -57,6 +63,8 @@ func (j *PuzzleRefreshJob) refresh(parent context.Context) time.Time {
 	// Lets the refresh job finish if shutdown signal is made
 	ctx, cancel := context.WithTimeout(context.WithoutCancel(parent), 30*time.Second)
 	defer cancel()
+
+	j.log.Info("refreshing daily answers...")
 
 	now := time.Now()
 	next := j.nextReset(now)
@@ -73,6 +81,8 @@ func (j *PuzzleRefreshJob) refresh(parent context.Context) time.Time {
 
 	j.guessCountStore.ResetGuessCounts(ctx)
 	j.userStore.DropAllUsers(ctx)
+
+	j.log.Info("daily answers refresh complete")
 
 	return next
 }

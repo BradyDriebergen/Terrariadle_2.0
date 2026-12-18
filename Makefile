@@ -33,7 +33,7 @@ build:
 	cd frontend && npm run build
 	rm -rf internal/web/build
 	cp -r frontend/build internal/web/build
-	go build -ldflags "-X main.version=$$(git describe --tags --always --dirty)" -o bin/terrariadle-test ./cmd/server
+	go build -o bin/terrariadle-test ./cmd/server
 
 # Deployment commands
 
@@ -43,5 +43,5 @@ build-prod:
 	cp -r frontend/build internal/web/build
 	CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build \
 		-trimpath \
-		-ldflags "-s -w -X main.version=$$(git describe --tags --abbrev=0)" \
+		-ldflags "-s -w" \
 		-o bin/terrariadle ./cmd/server
