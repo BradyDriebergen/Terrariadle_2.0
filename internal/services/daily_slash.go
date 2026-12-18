@@ -58,12 +58,12 @@ func (g *DailySlash) InitializeGame(ctx context.Context, userId string) (DailySl
 
 		guessedWeapon, ok := g.catalogCache.GetWeapon(weaponID)
 		if !ok {
-			return DailySlashInitData{}, fmt.Errorf("daily slash service: initialize game: user with id: %s guessed weapon with id: %v doesn't exist", user.UserID, weaponID)
+			return DailySlashInitData{}, fmt.Errorf("daily slash service: initialize game: failed to find weapon with id: %v: weapon doesn't exist", weaponID)
 		}
 
 		check, ok := checks[guessedWeapon.ID]
 		if !ok {
-			return DailySlashInitData{}, fmt.Errorf("daily slash service: initialize game: user with id: %v guessed weapon with id: %v does not have associated checks", user.UserID, guessedWeapon.ID)
+			return DailySlashInitData{}, fmt.Errorf("daily slash service: initialize game: failed to find weapon check with the id: %v: check doesn't exist", guessedWeapon.ID)
 		}
 
 		guesses = append(guesses, WeaponGuess{
@@ -92,8 +92,6 @@ func (g *DailySlash) GetHint(ctx context.Context, userId string, hintNum int) (s
 	if hintNum < 1 || hintNum > 3 {
 		return "", domain.NotFound("The requested hint does not exist", nil)
 	}
-
-	defer g.userCache.LockUser(userId)()
 
 	user, err := g.userCache.GetUser(ctx, userId)
 	if err != nil {

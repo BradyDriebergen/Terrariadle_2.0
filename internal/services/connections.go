@@ -2,6 +2,8 @@ package services
 
 import (
 	"context"
+	"errors"
+	"fmt"
 	"slices"
 	"terrariadle-backend/internal/domain"
 	"terrariadle-backend/internal/store"
@@ -39,7 +41,7 @@ func NewConnectionsGame(
 func (g *Connections) InitializeGame(ctx context.Context, userId string) (ConnectionsInitData, error) {
 	user, err := g.userCache.GetOrCreateUser(ctx, userId)
 	if err != nil {
-		return ConnectionsInitData{}, domain.UserNotFound("Error creating user", err)
+		return ConnectionsInitData{}, fmt.Errorf("connections service: initialize game: %w", err)
 	}
 
 	answerOptions := g.answerCache.GetAnswers().Connections.Options
@@ -60,7 +62,7 @@ func (g *Connections) InitializeGame(ctx context.Context, userId string) (Connec
 	for catId := range guessedCategoryMap {
 		category, ok := g.catalogCache.GetCategory(catId)
 		if !ok {
-			return ConnectionsInitData{}, domain.Internal("Failed to find matching category", nil)
+			return ConnectionsInitData{}, fmt.Errorf("connections service: initialize game: failed to find the category with the id %v: category doesn't exist", catId)
 		}
 
 		guessedCategories = append(guessedCategories, SolvedCategory{
@@ -88,7 +90,11 @@ func (g *Connections) CheckGuess(ctx context.Context, userId string, guessedOpti
 
 	user, err := g.userCache.GetUser(ctx, userId)
 	if err != nil {
-		return ConnectionsCheckData{}, domain.UserNotFound("User not found", err)
+		if errors.Is(err, domain.ErrUserNotFound) {
+			return ConnectionsCheckData{}, domain.UserNotFound("User not found", err)
+		} else {
+			return ConnectionsCheckData{}, fmt.Errorf("connections service: check guess: %w", err)
+		}
 	}
 
 	if user.Connections.Game.Finished {
@@ -131,7 +137,7 @@ func (g *Connections) CheckGuess(ctx context.Context, userId string, guessedOpti
 
 			correctCategory, ok := g.catalogCache.GetCategory(guessedID)
 			if !ok {
-				return ConnectionsCheckData{}, domain.Internal("Catagory does not exist", nil)
+				return ConnectionsCheckData{}, fmt.Errorf("connections service: check guess: failed to find category with id: %v: category doesn't exist", guessedID)
 			}
 
 			correctGuess = SolvedCategory{
@@ -152,7 +158,7 @@ func (g *Connections) CheckGuess(ctx context.Context, userId string, guessedOpti
 	} else if len(user.Connections.Game.Guesses) == 4 {
 		position, err := g.guessCountCache.IncrementConnectionsCount(ctx)
 		if err != nil {
-			return ConnectionsCheckData{}, domain.Internal("An error occurred updating user's position", err)
+			return ConnectionsCheckData{}, fmt.Errorf("connections service: check guess: %w", err)
 		}
 
 		user.Connections.Game.Finished = true
@@ -161,7 +167,7 @@ func (g *Connections) CheckGuess(ctx context.Context, userId string, guessedOpti
 
 	err = g.userCache.UpsertUser(ctx, user)
 	if err != nil {
-		return ConnectionsCheckData{}, domain.Internal("An error occurred updating user's guess", err)
+		return ConnectionsCheckData{}, fmt.Errorf("connections service: check guess: %w", err)
 	}
 
 	return ConnectionsCheckData{
@@ -178,7 +184,11 @@ func (g *Connections) RevealAnswers(ctx context.Context, userId string) (Connect
 
 	user, err := g.userCache.GetUser(ctx, userId)
 	if err != nil {
-		return ConnectionsRevealData{}, domain.UserNotFound("User not found", err)
+		if errors.Is(err, domain.ErrUserNotFound) {
+			return ConnectionsRevealData{}, domain.UserNotFound("User not found", err)
+		} else {
+			return ConnectionsRevealData{}, fmt.Errorf("connections service: reveal answers: %w", err)
+		}
 	}
 
 	if user.Connections.Attempts > 0 {
@@ -202,7 +212,7 @@ func (g *Connections) RevealAnswers(ctx context.Context, userId string) (Connect
 	for catId := range correctCategoryMap {
 		category, ok := g.catalogCache.GetCategory(catId)
 		if !ok {
-			return ConnectionsRevealData{}, domain.Internal("Failed to find matching category", nil)
+			return ConnectionsRevealData{}, fmt.Errorf("connections service: reveal answers: failed to reveal category with id: %v: category doesn't exist", catId)
 		}
 
 		correctCategories = append(correctCategories, SolvedCategory{
@@ -215,7 +225,7 @@ func (g *Connections) RevealAnswers(ctx context.Context, userId string) (Connect
 
 	err = g.userCache.UpsertUser(ctx, user)
 	if err != nil {
-		return ConnectionsRevealData{}, domain.Internal("An error occurred updating user's data", err)
+		return ConnectionsRevealData{}, fmt.Errorf("connections service: reveal answers: %w", err)
 	}
 
 	return ConnectionsRevealData{
@@ -226,7 +236,11 @@ func (g *Connections) RevealAnswers(ctx context.Context, userId string) (Connect
 func (g *Connections) GetWinningData(ctx context.Context, userId string) (ConnectionsWinningData, error) {
 	user, err := g.userCache.GetUser(ctx, userId)
 	if err != nil {
-		return ConnectionsWinningData{}, domain.UserNotFound("User not found", err)
+		if errors.Is(err, domain.ErrUserNotFound) {
+			return ConnectionsWinningData{}, domain.UserNotFound("User not found", err)
+		} else {
+			return ConnectionsWinningData{}, fmt.Errorf("connections service: get winning data: %w", err)
+		}
 	}
 
 	if !user.Connections.Game.Finished {
