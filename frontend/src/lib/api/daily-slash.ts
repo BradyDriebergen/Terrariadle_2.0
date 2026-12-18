@@ -32,12 +32,12 @@ export async function getSearchableWeapons(fetchFn: typeof fetch) {
 	return parseJsonSafe<DropdownListItem[]>(res);
 }
 
-export async function getWeaponHint(num: number): Promise<string> {
+export async function getWeaponHint(userId: string, num: number): Promise<string> {
 	if (num < 1 || num > 3) {
 		throw new Error('Invalid hint number input');
 	}
 
-	const res = await fetch(`/api/daily-slash/hint?hint=${num}`);
+	const res = await fetch(`/api/daily-slash/hint?user_id=${userId}&hint=${num}`);
 	return (await res.json()) as string;
 }
 

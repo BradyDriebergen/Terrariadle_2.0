@@ -64,7 +64,7 @@ func (j *PuzzleRefreshJob) refresh(parent context.Context) time.Time {
 	ctx, cancel := context.WithTimeout(context.WithoutCancel(parent), 30*time.Second)
 	defer cancel()
 
-	j.log.Info("refreshing daily answers...")
+	j.log.InfoContext(ctx, "refreshing daily answers...")
 
 	now := time.Now()
 	next := j.nextReset(now)
@@ -82,7 +82,7 @@ func (j *PuzzleRefreshJob) refresh(parent context.Context) time.Time {
 	j.guessCountStore.ResetGuessCounts(ctx)
 	j.userStore.DropAllUsers(ctx)
 
-	j.log.Info("daily answers refresh complete")
+	j.log.InfoContext(ctx, "daily answers refresh complete")
 
 	return next
 }

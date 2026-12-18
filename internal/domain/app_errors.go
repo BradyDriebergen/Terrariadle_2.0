@@ -1,6 +1,10 @@
 package domain
 
-// errors/errors.go (or domain/errors.go)
+import (
+	"errors"
+	"fmt"
+)
+
 type ErrCode string
 
 const (
@@ -17,10 +21,15 @@ type AppError struct {
 	Err     error  // internal cause, log this, never send it
 }
 
-func (e *AppError) Error() string { return e.Message }
+// error interface functions
+func (e *AppError) Error() string {
+	if e.Err == nil {
+		return fmt.Sprintf("%s: %s", e.Code, e.Message)
+	}
+	return fmt.Sprintf("%s: %s: %v", e.Code, e.Message, e.Err)
+}
 func (e *AppError) Unwrap() error { return e.Err }
 
-// Constructors
 func UserNotFound(msg string, cause error) *AppError {
 	return &AppError{Code: ErrUsrNotFound, Message: msg, Err: cause}
 }
@@ -40,3 +49,5 @@ func InvalidInput(msg string, cause error) *AppError {
 func Internal(msg string, cause error) *AppError {
 	return &AppError{Code: ErrInternal, Message: msg, Err: cause}
 }
+
+var ErrUserNotFound = errors.New("document could not be found in database")

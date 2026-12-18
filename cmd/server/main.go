@@ -31,7 +31,7 @@ type stores struct {
 
 func main() {
 	if err := run(); err != nil {
-		slog.Error("fatal", "err", err)
+		slog.Error("fatal", "error", err)
 		os.Exit(1)
 	}
 }
@@ -61,7 +61,7 @@ func run() error {
 		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 		defer cancel()
 		if err := db.Close(ctx, mongoDB); err != nil {
-			slog.Error("db close failed", "err", err)
+			slog.Error("db close failed", "error", err)
 		}
 	}()
 	slog.Info("database successfully connected")

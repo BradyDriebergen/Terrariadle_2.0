@@ -34,15 +34,20 @@ func (s *Server) getDailySlashSearchItems(w http.ResponseWriter, r *http.Request
 }
 
 func (s *Server) getDailySlashHint(w http.ResponseWriter, r *http.Request) {
-	hint := r.URL.Query().Get("hint")
+	userID, ok := getUserID(r)
+	if !ok {
+		writeError(w, http.StatusBadRequest, "missing user_id")
+		return
+	}
 
+	hint := r.URL.Query().Get("hint")
 	hintNumber, err := strconv.Atoi(hint)
 	if err != nil {
 		writeError(w, http.StatusBadRequest, "hint must be a number")
 		return
 	}
 
-	result, err := s.deps.DailySlash.GetHint(hintNumber)
+	result, err := s.deps.DailySlash.GetHint(r.Context(), userID, hintNumber)
 	if err != nil {
 		handleError(w, err)
 		return

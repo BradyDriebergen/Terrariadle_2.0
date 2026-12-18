@@ -42,7 +42,7 @@
 				return;
 			}
 
-			const res = await getWeaponHint(num);
+			const res = await getWeaponHint(page.data.userId, num);
 			hints[num - 1] = { text: res, visible: true };
 		} catch (e) {
 			alert('Games have refreshed! Refresh the page to start guessing.');

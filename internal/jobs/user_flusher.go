@@ -28,10 +28,11 @@ func (j *UserFlushJob) Start(ctx context.Context) {
 	for {
 		select {
 		case <-ticker.C:
-			j.log.Info("flushing dirty users...")
+			ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 10*time.Second)
+			defer cancel()
 
 			if err := j.userStore.FlushDirty(ctx); err != nil {
-				j.log.Error("user flush error", "err", err)
+				j.log.Error("user flush error", "error", err)
 			}
 			count := j.userStore.EvictStale()
 
@@ -43,7 +44,7 @@ func (j *UserFlushJob) Start(ctx context.Context) {
 			flushCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 10*time.Second)
 			defer cancel()
 			if err := j.userStore.FlushDirty(flushCtx); err != nil {
-				j.log.Error("final user flush error:", "err", err)
+				j.log.Error("final user flush error:", "error", err)
 			}
 
 			j.log.Info("job stopped")
