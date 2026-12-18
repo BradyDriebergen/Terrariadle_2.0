@@ -2,6 +2,8 @@ package services
 
 import (
 	"context"
+	"errors"
+	"fmt"
 	"slices"
 	"terrariadle-backend/internal/domain"
 	"terrariadle-backend/internal/store"
@@ -40,15 +42,15 @@ func NewGuessTheNpcGame(
 func (g *GuessTheNpc) InitializeGame(ctx context.Context, userId string) (GuessTheNpcInitData, error) {
 	user, err := g.userCache.GetOrCreateUser(ctx, userId)
 	if err != nil {
-		return GuessTheNpcInitData{}, domain.UserNotFound("Error creating user", err)
+		return GuessTheNpcInitData{}, fmt.Errorf("guess the npc service: initialize game: %w", err)
 	}
 
 	guesses := []GuessTheNpcGuessData{}
 
-	for _, v := range slices.Backward(user.GuessTheNPC.Game.Guesses) {
-		npc, ok := g.catalogCache.GetNpc(v)
+	for _, npcId := range slices.Backward(user.GuessTheNPC.Game.Guesses) {
+		npc, ok := g.catalogCache.GetNpc(npcId)
 		if !ok {
-			return GuessTheNpcInitData{}, domain.Internal("Failed to find matching npc", nil)
+			return GuessTheNpcInitData{}, fmt.Errorf("guess the npc service: initialize game: failed to find npc with id: %v: npc doesn't exist", npcId)
 		}
 
 		guesses = append(guesses, GuessTheNpcGuessData{
@@ -74,7 +76,11 @@ func (g *GuessTheNpc) CheckGuess(ctx context.Context, userId string, npcId int) 
 
 	user, err := g.userCache.GetUser(ctx, userId)
 	if err != nil {
-		return GuessTheNpcCheckData{}, domain.UserNotFound("User not found", err)
+		if errors.Is(err, domain.ErrUserNotFound) {
+			return GuessTheNpcCheckData{}, domain.UserNotFound("User not found", err)
+		} else {
+			return GuessTheNpcCheckData{}, fmt.Errorf("guess the npc service: check guess: %w", err)
+		}
 	}
 
 	if user.GuessTheNPC.Game.Finished {
@@ -95,7 +101,7 @@ func (g *GuessTheNpc) CheckGuess(ctx context.Context, userId string, npcId int) 
 	if isCorrect {
 		position, err := g.guessCountCache.IncrementGuessTheNpcCount(ctx)
 		if err != nil {
-			return GuessTheNpcCheckData{}, domain.Internal("An error occurred updating user's position", err)
+			return GuessTheNpcCheckData{}, fmt.Errorf("guess the npc service: check guess: %w", err)
 		}
 
 		user.GuessTheNPC.Game.Finished = true
@@ -106,7 +112,7 @@ func (g *GuessTheNpc) CheckGuess(ctx context.Context, userId string, npcId int) 
 
 	err = g.userCache.UpsertUser(ctx, user)
 	if err != nil {
-		return GuessTheNpcCheckData{}, domain.Internal("An error occurred updating user's guess", err)
+		return GuessTheNpcCheckData{}, fmt.Errorf("guess the npc service: check guess: %w", err)
 	}
 
 	return GuessTheNpcCheckData{
@@ -121,7 +127,11 @@ func (g *GuessTheNpc) CheckGuess(ctx context.Context, userId string, npcId int) 
 func (g *GuessTheNpc) GetWinningData(ctx context.Context, userId string) (GuessTheNpcWinningData, error) {
 	user, err := g.userCache.GetUser(ctx, userId)
 	if err != nil {
-		return GuessTheNpcWinningData{}, domain.UserNotFound("User not found", err)
+		if errors.Is(err, domain.ErrUserNotFound) {
+			return GuessTheNpcWinningData{}, domain.UserNotFound("User not found", err)
+		} else {
+			return GuessTheNpcWinningData{}, fmt.Errorf("guess the npc service: get winning data: %w", err)
+		}
 	}
 
 	if !user.GuessTheNPC.Game.Finished {
@@ -148,11 +158,15 @@ func (g *GuessTheNpc) CheckName(ctx context.Context, userId string, name string)
 
 	user, err := g.userCache.GetUser(ctx, userId)
 	if err != nil {
-		return GuessTheNpcMiniGameData{}, domain.UserNotFound("User not found", err)
+		if errors.Is(err, domain.ErrUserNotFound) {
+			return GuessTheNpcMiniGameData{}, domain.UserNotFound("User not found", err)
+		} else {
+			return GuessTheNpcMiniGameData{}, fmt.Errorf("guess the npc service: check name: %w", err)
+		}
 	}
 
 	if !user.GuessTheNPC.Game.Finished {
-		return GuessTheNpcMiniGameData{}, domain.Conflict("User isn't finished guessing", err)
+		return GuessTheNpcMiniGameData{}, domain.Conflict("User isn't finished guessing", nil)
 	}
 
 	if user.GuessTheNPC.GuessedName != "" {
@@ -169,7 +183,7 @@ func (g *GuessTheNpc) CheckName(ctx context.Context, userId string, name string)
 
 	err = g.userCache.UpsertUser(ctx, user)
 	if err != nil {
-		return GuessTheNpcMiniGameData{}, domain.Internal("An error occurred updating user's guess", err)
+		return GuessTheNpcMiniGameData{}, fmt.Errorf("guess the npc service: check name: %w", err)
 	}
 
 	return GuessTheNpcMiniGameData{
