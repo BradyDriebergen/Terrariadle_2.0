@@ -2,6 +2,8 @@ package services
 
 import (
 	"context"
+	"errors"
+	"fmt"
 	"slices"
 	"terrariadle-backend/internal/domain"
 	"terrariadle-backend/internal/store"
@@ -38,12 +40,12 @@ func NewTerraTriviaGame(
 func (g *TerraTrivia) InitializeGame(ctx context.Context, userId string) (TerraTriviaInitData, error) {
 	user, err := g.userCache.GetOrCreateUser(ctx, userId)
 	if err != nil {
-		return TerraTriviaInitData{}, domain.UserNotFound("Error creating user", err)
+		return TerraTriviaInitData{}, fmt.Errorf("terratrivia service: initialize game: %w", err)
 	}
 
 	triviaAnswers := g.answerCache.GetAnswers().TerraTrivia.Questions
 	if len(triviaAnswers) != 7 {
-		return TerraTriviaInitData{}, domain.Internal("Internal error with trivia answers", nil)
+		return TerraTriviaInitData{}, fmt.Errorf("terratrivia service: initialize game: %w", err)
 	}
 
 	triviaItems := make([]TriviaItem, 7)
@@ -84,7 +86,11 @@ func (g *TerraTrivia) CheckGuess(ctx context.Context, userId string, guess strin
 
 	user, err := g.userCache.GetUser(ctx, userId)
 	if err != nil {
-		return TerraTriviaCheckData{}, domain.UserNotFound("User not found", err)
+		if errors.Is(err, domain.ErrUserNotFound) {
+			return TerraTriviaCheckData{}, domain.UserNotFound("User not found", err)
+		} else {
+			return TerraTriviaCheckData{}, fmt.Errorf("terratrivia service: check guess: %w", err)
+		}
 	}
 
 	if user.TerraTrivia.Game.Finished {
@@ -113,7 +119,7 @@ func (g *TerraTrivia) CheckGuess(ctx context.Context, userId string, guess strin
 			if len(user.TerraTrivia.Game.Guesses) >= 7 {
 				position, err := g.guessCountCache.IncrementTerraTriviaCount(ctx)
 				if err != nil {
-					return TerraTriviaCheckData{}, domain.Internal("An error occurred updating user's position", err)
+					return TerraTriviaCheckData{}, fmt.Errorf("terratrivia service: check guess: %w", err)
 				}
 
 				checkData.Finished = true
@@ -123,7 +129,7 @@ func (g *TerraTrivia) CheckGuess(ctx context.Context, userId string, guess strin
 
 			err = g.userCache.UpsertUser(ctx, user)
 			if err != nil {
-				return TerraTriviaCheckData{}, domain.Internal("An error occurred updating user's guess", err)
+				return TerraTriviaCheckData{}, fmt.Errorf("terratrivia service: check guess: %w", err)
 			}
 
 			break
@@ -136,11 +142,15 @@ func (g *TerraTrivia) CheckGuess(ctx context.Context, userId string, guess strin
 func (g *TerraTrivia) GetWinningData(ctx context.Context, userId string) (TerraTriviaWinningData, error) {
 	user, err := g.userCache.GetUser(ctx, userId)
 	if err != nil {
-		return TerraTriviaWinningData{}, domain.UserNotFound("User not found", err)
+		if errors.Is(err, domain.ErrUserNotFound) {
+			return TerraTriviaWinningData{}, domain.UserNotFound("User not found", err)
+		} else {
+			return TerraTriviaWinningData{}, fmt.Errorf("terratrivia service: get winning data: %w", err)
+		}
 	}
 
 	if !user.TerraTrivia.Game.Finished {
-		return TerraTriviaWinningData{}, domain.Conflict("User isn't finished guessing", err)
+		return TerraTriviaWinningData{}, domain.Conflict("User isn't finished guessing", nil)
 	}
 
 	return TerraTriviaWinningData{
