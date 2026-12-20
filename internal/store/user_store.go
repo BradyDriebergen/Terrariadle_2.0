@@ -38,7 +38,6 @@ func NewUserStore(userRepo repo.UserRepo) *CachedUserStore {
 	}
 }
 
-// GetOrCreateUser returns from cache if present, otherwise fetches from repo and caches.
 func (s *CachedUserStore) GetOrCreateUser(ctx context.Context, userID string) (domain.User, error) {
 	s.mu.RLock()
 	if user, ok := s.userCache[userID]; ok {
@@ -53,7 +52,7 @@ func (s *CachedUserStore) GetOrCreateUser(ctx context.Context, userID string) (d
 			// If no user is found, make a new one and put it in the cache
 			user = createNewUser(userID)
 		} else {
-			return domain.User{}, fmt.Errorf("user store: get or create user: %w", err)
+			return domain.User{}, fmt.Errorf("pull user from database (not in cache): %w", err)
 		}
 	}
 
@@ -77,7 +76,7 @@ func (s *CachedUserStore) GetUser(ctx context.Context, userID string) (domain.Us
 
 	user, err := s.userRepo.GetUser(ctx, userID)
 	if err != nil {
-		return domain.User{}, fmt.Errorf("user store: get user: %w", err)
+		return domain.User{}, fmt.Errorf("pull user from database (not in cache): %w", err)
 	}
 
 	s.mu.Lock()
@@ -88,10 +87,6 @@ func (s *CachedUserStore) GetUser(ctx context.Context, userID string) (domain.Us
 }
 
 func (s *CachedUserStore) UpsertUser(ctx context.Context, user domain.User) error {
-	if err := s.userRepo.UpsertUserData(ctx, user); err != nil {
-		return fmt.Errorf("user store: upsert user: %w", err)
-	}
-
 	s.mu.Lock()
 	s.userCache[user.UserID] = user
 	s.mu.Unlock()
@@ -101,7 +96,7 @@ func (s *CachedUserStore) UpsertUser(ctx context.Context, user domain.User) erro
 
 func (s *CachedUserStore) DropAllUsers(ctx context.Context) error {
 	if err := s.userRepo.DropAllUserData(ctx); err != nil {
-		return fmt.Errorf("user store: drop all users: %w", err)
+		return fmt.Errorf("clear user data from cache: %w", err)
 	}
 
 	s.mu.Lock()
@@ -121,7 +116,7 @@ func (s *CachedUserStore) FlushDirty(ctx context.Context) error {
 		}
 
 		if err := s.userRepo.UpsertUserData(ctx, entry); err != nil {
-			return fmt.Errorf("user store: flush dirty: %w", err)
+			return fmt.Errorf("flush dirty users from cache: %w", err)
 		}
 
 		entry.Dirty = false
@@ -148,7 +143,6 @@ func (s *CachedUserStore) EvictStale() int {
 }
 
 // LockUser serializes read-modify-write requests for a single user (double-clicks, multiple tabs).
-// Usage: defer s.LockUser(userID)()
 func (s *CachedUserStore) LockUser(userID string) (unlock func()) {
 	h := fnv.New32a()
 	h.Write([]byte(userID))

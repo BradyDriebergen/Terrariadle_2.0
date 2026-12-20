@@ -89,7 +89,12 @@ func run() error {
 	srvCtx, cancelSrv := context.WithCancel(context.Background())
 	defer cancelSrv()
 
-	srv := api.NewServer(srvCtx, ":"+config.Port, buildServerDependencies(stores, broker))
+	serverDependencies, err := buildServerDependencies(stores, broker)
+	if err != nil {
+		return fmt.Errorf("failed to build server dependencies: %w", err)
+	}
+
+	srv := api.NewServer(srvCtx, ":"+config.Port, serverDependencies)
 	errCh := make(chan error, 1)
 	go func() {
 		if err := srv.Start(); err != nil && !errors.Is(err, http.ErrServerClosed) {
@@ -128,15 +133,15 @@ func createStores(ctx context.Context, mongoDB *db.MongoDB, broker *domain.Broke
 
 	catalog, err := store.NewCatalogStore(ctx, catalogRepo)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("initialize catalog store: %w", err)
 	}
 	answer, err := store.NewAnswerStore(ctx, answerRepo, catalog)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("initialize answer store: %w", err)
 	}
 	guessCount, err := store.NewGuessCountStore(ctx, answerRepo, broker)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("initialize guess count store: %w", err)
 	}
 	user := store.NewUserStore(userRepo)
 
@@ -148,7 +153,12 @@ func createStores(ctx context.Context, mongoDB *db.MongoDB, broker *domain.Broke
 	}, nil
 }
 
-func buildServerDependencies(s *stores, b *domain.Broker) api.ServerDependencies {
+func buildServerDependencies(s *stores, b *domain.Broker) (api.ServerDependencies, error) {
+	frontend, err := web.Assets()
+	if err != nil {
+		return api.ServerDependencies{}, fmt.Errorf("load frontend file system: %w", err)
+	}
+
 	return api.ServerDependencies{
 		DailySlash:  services.NewDailySlashGame(s.answer, s.guessCount, s.catalog, s.user),
 		Connections: services.NewConnectionsGame(s.answer, s.guessCount, s.catalog, s.user),
@@ -157,8 +167,8 @@ func buildServerDependencies(s *stores, b *domain.Broker) api.ServerDependencies
 		TerraTrivia: services.NewTerraTriviaGame(s.answer, s.guessCount, s.catalog, s.user),
 		Common:      services.NewCommonServices(s.guessCount, s.answer, s.user),
 		Broker:      b,
-		FrontendFS:  web.Assets(),
-	}
+		FrontendFS:  frontend,
+	}, nil
 }
 
 func startBackgroundJobs(ctx context.Context, wg *sync.WaitGroup, s *stores, resetSchedule domain.NextResetFunc) {

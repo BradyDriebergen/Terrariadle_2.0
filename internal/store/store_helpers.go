@@ -10,22 +10,22 @@ import (
 func toAnswerDomain(ad repo.AnswerData, cs CatalogStore) (domain.DailyAnswers, error) {
 	currentWeapon, ok := cs.GetWeapon(ad.DailySlash.CurrentWeaponID)
 	if !ok {
-		return domain.DailyAnswers{}, fmt.Errorf("to answer domain: failed to find current weapon with id: %v", ad.DailySlash.CurrentWeaponID)
+		return domain.DailyAnswers{}, fmt.Errorf("failed to find current weapon with id: %v", ad.DailySlash.CurrentWeaponID)
 	}
 
 	prevWeapon, ok := cs.GetWeapon(ad.DailySlash.PrevWeaponID)
 	if !ok {
-		return domain.DailyAnswers{}, fmt.Errorf("to answer domain: failed to find previous weapon with id: %v", ad.DailySlash.PrevWeaponID)
+		return domain.DailyAnswers{}, fmt.Errorf("failed to find previous weapon with id: %v", ad.DailySlash.PrevWeaponID)
 	}
 
 	npc, ok := cs.GetNpc(ad.GuessTheNpc.NpcID)
 	if !ok {
-		return domain.DailyAnswers{}, fmt.Errorf("to answer domain: failed to find npc with id: %v", ad.GuessTheNpc.NpcID)
+		return domain.DailyAnswers{}, fmt.Errorf("failed to find npc with id: %v", ad.GuessTheNpc.NpcID)
 	}
 
 	enemy, ok := cs.GetEnemy(ad.Hangman.EnemyID)
 	if !ok {
-		return domain.DailyAnswers{}, fmt.Errorf("to answer domain: failed to find enemy with id: %v", ad.Hangman.EnemyID)
+		return domain.DailyAnswers{}, fmt.Errorf("failed to find enemy with id: %v", ad.Hangman.EnemyID)
 	}
 	enemy.Name = strings.ToUpper(enemy.Name)
 
@@ -33,7 +33,7 @@ func toAnswerDomain(ad repo.AnswerData, cs CatalogStore) (domain.DailyAnswers, e
 	for i, q := range ad.TerraTrivia.QuestionIDs {
 		triviaQuestions[i], ok = cs.GetTriviaQuestion(q)
 		if !ok {
-			return domain.DailyAnswers{}, fmt.Errorf("to answer domain: failed to find enemy with id: %v", ad.Hangman.EnemyID)
+			return domain.DailyAnswers{}, fmt.Errorf("failed to find enemy with id: %v", ad.Hangman.EnemyID)
 		}
 	}
 

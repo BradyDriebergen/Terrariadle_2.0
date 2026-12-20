@@ -42,7 +42,7 @@ func NewGuessTheNpcGame(
 func (g *GuessTheNpc) InitializeGame(ctx context.Context, userId string) (GuessTheNpcInitData, error) {
 	user, err := g.userCache.GetOrCreateUser(ctx, userId)
 	if err != nil {
-		return GuessTheNpcInitData{}, fmt.Errorf("guess the npc service: initialize game: %w", err)
+		return GuessTheNpcInitData{}, fmt.Errorf("get or create user data from store: %w", err)
 	}
 
 	guesses := []GuessTheNpcGuessData{}
@@ -50,7 +50,7 @@ func (g *GuessTheNpc) InitializeGame(ctx context.Context, userId string) (GuessT
 	for _, npcId := range slices.Backward(user.GuessTheNPC.Game.Guesses) {
 		npc, ok := g.catalogCache.GetNpc(npcId)
 		if !ok {
-			return GuessTheNpcInitData{}, fmt.Errorf("guess the npc service: initialize game: failed to find npc with id: %v: npc doesn't exist", npcId)
+			return GuessTheNpcInitData{}, fmt.Errorf("failed to find npc with id: %v: npc doesn't exist", npcId)
 		}
 
 		guesses = append(guesses, GuessTheNpcGuessData{
@@ -79,7 +79,7 @@ func (g *GuessTheNpc) CheckGuess(ctx context.Context, userId string, npcId int) 
 		if errors.Is(err, domain.ErrUserNotFound) {
 			return GuessTheNpcCheckData{}, domain.UserNotFound("User not found", err)
 		} else {
-			return GuessTheNpcCheckData{}, fmt.Errorf("guess the npc service: check guess: %w", err)
+			return GuessTheNpcCheckData{}, fmt.Errorf("get user data from store: %w", err)
 		}
 	}
 
@@ -101,7 +101,7 @@ func (g *GuessTheNpc) CheckGuess(ctx context.Context, userId string, npcId int) 
 	if isCorrect {
 		position, err := g.guessCountCache.IncrementGuessTheNpcCount(ctx)
 		if err != nil {
-			return GuessTheNpcCheckData{}, fmt.Errorf("guess the npc service: check guess: %w", err)
+			return GuessTheNpcCheckData{}, fmt.Errorf("increment after user guessed correctly: %w", err)
 		}
 
 		user.GuessTheNPC.Game.Finished = true
@@ -112,7 +112,7 @@ func (g *GuessTheNpc) CheckGuess(ctx context.Context, userId string, npcId int) 
 
 	err = g.userCache.UpsertUser(ctx, user)
 	if err != nil {
-		return GuessTheNpcCheckData{}, fmt.Errorf("guess the npc service: check guess: %w", err)
+		return GuessTheNpcCheckData{}, fmt.Errorf("update user data in store: %w", err)
 	}
 
 	return GuessTheNpcCheckData{
@@ -130,7 +130,7 @@ func (g *GuessTheNpc) GetWinningData(ctx context.Context, userId string) (GuessT
 		if errors.Is(err, domain.ErrUserNotFound) {
 			return GuessTheNpcWinningData{}, domain.UserNotFound("User not found", err)
 		} else {
-			return GuessTheNpcWinningData{}, fmt.Errorf("guess the npc service: get winning data: %w", err)
+			return GuessTheNpcWinningData{}, fmt.Errorf("get user data from store: %w", err)
 		}
 	}
 
@@ -161,7 +161,7 @@ func (g *GuessTheNpc) CheckName(ctx context.Context, userId string, name string)
 		if errors.Is(err, domain.ErrUserNotFound) {
 			return GuessTheNpcMiniGameData{}, domain.UserNotFound("User not found", err)
 		} else {
-			return GuessTheNpcMiniGameData{}, fmt.Errorf("guess the npc service: check name: %w", err)
+			return GuessTheNpcMiniGameData{}, fmt.Errorf("get user data from store: %w", err)
 		}
 	}
 
@@ -183,7 +183,7 @@ func (g *GuessTheNpc) CheckName(ctx context.Context, userId string, name string)
 
 	err = g.userCache.UpsertUser(ctx, user)
 	if err != nil {
-		return GuessTheNpcMiniGameData{}, fmt.Errorf("guess the npc service: check name: %w", err)
+		return GuessTheNpcMiniGameData{}, fmt.Errorf("update user data in store: %w", err)
 	}
 
 	return GuessTheNpcMiniGameData{

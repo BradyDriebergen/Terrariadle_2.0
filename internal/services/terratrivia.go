@@ -40,12 +40,12 @@ func NewTerraTriviaGame(
 func (g *TerraTrivia) InitializeGame(ctx context.Context, userId string) (TerraTriviaInitData, error) {
 	user, err := g.userCache.GetOrCreateUser(ctx, userId)
 	if err != nil {
-		return TerraTriviaInitData{}, fmt.Errorf("terratrivia service: initialize game: %w", err)
+		return TerraTriviaInitData{}, fmt.Errorf("get or create user data from store: %w", err)
 	}
 
 	triviaAnswers := g.answerCache.GetAnswers().TerraTrivia.Questions
 	if len(triviaAnswers) != 7 {
-		return TerraTriviaInitData{}, fmt.Errorf("terratrivia service: initialize game: %w", err)
+		return TerraTriviaInitData{}, fmt.Errorf("not enough trivia questions in the store: want: 7, got: %d", len(triviaAnswers))
 	}
 
 	triviaItems := make([]TriviaItem, 7)
@@ -89,7 +89,7 @@ func (g *TerraTrivia) CheckGuess(ctx context.Context, userId string, guess strin
 		if errors.Is(err, domain.ErrUserNotFound) {
 			return TerraTriviaCheckData{}, domain.UserNotFound("User not found", err)
 		} else {
-			return TerraTriviaCheckData{}, fmt.Errorf("terratrivia service: check guess: %w", err)
+			return TerraTriviaCheckData{}, fmt.Errorf("get user data from store: %w", err)
 		}
 	}
 
@@ -119,7 +119,7 @@ func (g *TerraTrivia) CheckGuess(ctx context.Context, userId string, guess strin
 			if len(user.TerraTrivia.Game.Guesses) >= 7 {
 				position, err := g.guessCountCache.IncrementTerraTriviaCount(ctx)
 				if err != nil {
-					return TerraTriviaCheckData{}, fmt.Errorf("terratrivia service: check guess: %w", err)
+					return TerraTriviaCheckData{}, fmt.Errorf("increment after user guessed correctly: %w", err)
 				}
 
 				checkData.Finished = true
@@ -129,7 +129,7 @@ func (g *TerraTrivia) CheckGuess(ctx context.Context, userId string, guess strin
 
 			err = g.userCache.UpsertUser(ctx, user)
 			if err != nil {
-				return TerraTriviaCheckData{}, fmt.Errorf("terratrivia service: check guess: %w", err)
+				return TerraTriviaCheckData{}, fmt.Errorf("update user data from store: %w", err)
 			}
 
 			break
@@ -145,7 +145,7 @@ func (g *TerraTrivia) GetWinningData(ctx context.Context, userId string) (TerraT
 		if errors.Is(err, domain.ErrUserNotFound) {
 			return TerraTriviaWinningData{}, domain.UserNotFound("User not found", err)
 		} else {
-			return TerraTriviaWinningData{}, fmt.Errorf("terratrivia service: get winning data: %w", err)
+			return TerraTriviaWinningData{}, fmt.Errorf("get user data from store: %w", err)
 		}
 	}
 

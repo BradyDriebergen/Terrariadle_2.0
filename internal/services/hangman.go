@@ -41,7 +41,7 @@ func NewHangmanGame(
 func (g *Hangman) InitializeGame(ctx context.Context, userId string) (HangmanInitData, error) {
 	user, err := g.userCache.GetOrCreateUser(ctx, userId)
 	if err != nil {
-		return HangmanInitData{}, fmt.Errorf("hangman service: initialize game: %w", err)
+		return HangmanInitData{}, fmt.Errorf("get or create user data from store: %w", err)
 	}
 
 	enemyAnswer := g.answerCache.GetAnswers().Hangman
@@ -69,7 +69,7 @@ func (g *Hangman) CheckGuess(ctx context.Context, userId string, guess string) (
 		if errors.Is(err, domain.ErrUserNotFound) {
 			return HangmanCheckData{}, domain.UserNotFound("User not found", err)
 		} else {
-			return HangmanCheckData{}, fmt.Errorf("hangman service: check guess: %w", err)
+			return HangmanCheckData{}, fmt.Errorf("get user data from store: %w", err)
 		}
 	}
 
@@ -110,7 +110,7 @@ func (g *Hangman) CheckGuess(ctx context.Context, userId string, guess string) (
 	if !slices.Contains(phrase, "_") {
 		position, err := g.guessCountCache.IncrementHangmanCount(ctx)
 		if err != nil {
-			return HangmanCheckData{}, fmt.Errorf("hangman service: check guess: %w", err)
+			return HangmanCheckData{}, fmt.Errorf("increment after user guessed correctly: %w", err)
 		}
 
 		user.Hangman.Game.Finished = true
@@ -121,7 +121,7 @@ func (g *Hangman) CheckGuess(ctx context.Context, userId string, guess string) (
 
 	err = g.userCache.UpsertUser(ctx, user)
 	if err != nil {
-		return HangmanCheckData{}, fmt.Errorf("hangman service: check guess: %w", err)
+		return HangmanCheckData{}, fmt.Errorf("update user data from store: %w", err)
 	}
 
 	return HangmanCheckData{
@@ -141,7 +141,7 @@ func (g *Hangman) GetWinningData(ctx context.Context, userId string) (HangmanWin
 		if errors.Is(err, domain.ErrUserNotFound) {
 			return HangmanWinningData{}, domain.UserNotFound("User not found", err)
 		} else {
-			return HangmanWinningData{}, fmt.Errorf("hangman service: get winning data: %w", err)
+			return HangmanWinningData{}, fmt.Errorf("get user data from store: %w", err)
 		}
 	}
 
