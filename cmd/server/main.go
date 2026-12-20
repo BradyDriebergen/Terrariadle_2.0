@@ -43,7 +43,7 @@ func run() error {
 	// Read env variables
 	config, err := config.Load()
 	if err != nil {
-		return fmt.Errorf("load config: %w", err)
+		return fmt.Errorf("failed to load config: %w", err)
 	}
 
 	// Initialize logger
@@ -55,13 +55,13 @@ func run() error {
 	// Connect to the database
 	mongoDB, err := db.Connect(config.MongoURI, config.DBName)
 	if err != nil {
-		return fmt.Errorf("db connect: %w", err)
+		return fmt.Errorf("failed to connect to database: %w", err)
 	}
 	defer func() {
 		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 		defer cancel()
 		if err := db.Close(ctx, mongoDB); err != nil {
-			slog.Error("db close failed", "error", err)
+			slog.Error("failed to close database", "error", err)
 		}
 	}()
 	slog.Info("database successfully connected")
@@ -74,7 +74,7 @@ func run() error {
 	stores, err := createStores(loadCtx, mongoDB, broker)
 	cancelLoad()
 	if err != nil {
-		return fmt.Errorf("creating stores: %w", err)
+		return fmt.Errorf("failed to initialize stores: %w", err)
 	}
 	slog.Info("stores created and seeded")
 
@@ -93,7 +93,7 @@ func run() error {
 	errCh := make(chan error, 1)
 	go func() {
 		if err := srv.Start(); err != nil && !errors.Is(err, http.ErrServerClosed) {
-			errCh <- fmt.Errorf("server error: %w", err)
+			errCh <- fmt.Errorf("failed to start stores: %w", err)
 		}
 	}()
 	slog.Info("terrariadle server started", "port", config.Port)
@@ -128,15 +128,15 @@ func createStores(ctx context.Context, mongoDB *db.MongoDB, broker *domain.Broke
 
 	catalog, err := store.NewCatalogStore(ctx, catalogRepo)
 	if err != nil {
-		return nil, fmt.Errorf("catalog store: %w", err)
+		return nil, err
 	}
 	answer, err := store.NewAnswerStore(ctx, answerRepo, catalog)
 	if err != nil {
-		return nil, fmt.Errorf("answer store: %w", err)
+		return nil, err
 	}
 	guessCount, err := store.NewGuessCountStore(ctx, answerRepo, broker)
 	if err != nil {
-		return nil, fmt.Errorf("guess count store: %w", err)
+		return nil, err
 	}
 	user := store.NewUserStore(userRepo)
 

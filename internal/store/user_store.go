@@ -53,7 +53,7 @@ func (s *CachedUserStore) GetOrCreateUser(ctx context.Context, userID string) (d
 			// If no user is found, make a new one and put it in the cache
 			user = createNewUser(userID)
 		} else {
-			return domain.User{}, fmt.Errorf("store: get or create user: %w", err)
+			return domain.User{}, fmt.Errorf("user store: get or create user: %w", err)
 		}
 	}
 
@@ -77,7 +77,7 @@ func (s *CachedUserStore) GetUser(ctx context.Context, userID string) (domain.Us
 
 	user, err := s.userRepo.GetUser(ctx, userID)
 	if err != nil {
-		return domain.User{}, fmt.Errorf("store: get user: %w", err)
+		return domain.User{}, fmt.Errorf("user store: get user: %w", err)
 	}
 
 	s.mu.Lock()
@@ -89,7 +89,7 @@ func (s *CachedUserStore) GetUser(ctx context.Context, userID string) (domain.Us
 
 func (s *CachedUserStore) UpsertUser(ctx context.Context, user domain.User) error {
 	if err := s.userRepo.UpsertUserData(ctx, user); err != nil {
-		return fmt.Errorf("store: upsert user: %w", err)
+		return fmt.Errorf("user store: upsert user: %w", err)
 	}
 
 	s.mu.Lock()
@@ -101,7 +101,7 @@ func (s *CachedUserStore) UpsertUser(ctx context.Context, user domain.User) erro
 
 func (s *CachedUserStore) DropAllUsers(ctx context.Context) error {
 	if err := s.userRepo.DropAllUserData(ctx); err != nil {
-		return fmt.Errorf("store: drop all users: %w", err)
+		return fmt.Errorf("user store: drop all users: %w", err)
 	}
 
 	s.mu.Lock()
@@ -121,7 +121,7 @@ func (s *CachedUserStore) FlushDirty(ctx context.Context) error {
 		}
 
 		if err := s.userRepo.UpsertUserData(ctx, entry); err != nil {
-			return fmt.Errorf("store: flush dirty: %w", err)
+			return fmt.Errorf("user store: flush dirty: %w", err)
 		}
 
 		entry.Dirty = false

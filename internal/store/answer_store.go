@@ -23,12 +23,12 @@ type CachedAnswerStore struct {
 func NewAnswerStore(ctx context.Context, answerRepo repo.AnswerRepo, catalogStore CatalogStore) (*CachedAnswerStore, error) {
 	answerData, err := answerRepo.GetAnswerData(ctx)
 	if err != nil {
-		return nil, fmt.Errorf("new-answer-store: failed to initialize: %w", err)
+		return nil, fmt.Errorf("answer store: new answer store: failed to initialize: %w", err)
 	}
 
 	answers, err := toAnswerDomain(answerData, catalogStore)
 	if err != nil {
-		return nil, fmt.Errorf("new-answer-store: failed to initialize: %w", err)
+		return nil, fmt.Errorf("answer store: new answer store: failed to initialize: %w", err)
 	}
 
 	return &CachedAnswerStore{
@@ -49,14 +49,14 @@ func (s *CachedAnswerStore) UpsertAnswers(ctx context.Context, answer domain.Dai
 
 	// Validate that all IDs resolve before committing
 	if _, err := toAnswerDomain(ad, s.catalogStore); err != nil {
-		return fmt.Errorf("set-answer: validation failed: %w", err)
+		return fmt.Errorf("answer store: upsert answer: %w", err)
 	}
 
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
 	if err := s.answerRepo.UpsertAnswerData(ctx, &ad); err != nil {
-		return fmt.Errorf("set-answer: upserting answers: %w", err)
+		return fmt.Errorf("answer store: upsert answers: %w", err)
 	}
 
 	s.answerCache = answer
