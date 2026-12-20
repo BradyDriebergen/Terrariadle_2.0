@@ -2,6 +2,8 @@ package services
 
 import (
 	"context"
+	"errors"
+	"fmt"
 	"slices"
 	"strings"
 	"terrariadle-backend/internal/domain"
@@ -39,7 +41,7 @@ func NewHangmanGame(
 func (g *Hangman) InitializeGame(ctx context.Context, userId string) (HangmanInitData, error) {
 	user, err := g.userCache.GetOrCreateUser(ctx, userId)
 	if err != nil {
-		return HangmanInitData{}, domain.UserNotFound("Error creating user", err)
+		return HangmanInitData{}, fmt.Errorf("hangman service: initialize game: %w", err)
 	}
 
 	enemyAnswer := g.answerCache.GetAnswers().Hangman
@@ -64,7 +66,11 @@ func (g *Hangman) CheckGuess(ctx context.Context, userId string, guess string) (
 
 	user, err := g.userCache.GetUser(ctx, userId)
 	if err != nil {
-		return HangmanCheckData{}, domain.UserNotFound("User not found", err)
+		if errors.Is(err, domain.ErrUserNotFound) {
+			return HangmanCheckData{}, domain.UserNotFound("User not found", err)
+		} else {
+			return HangmanCheckData{}, fmt.Errorf("hangman service: check guess: %w", err)
+		}
 	}
 
 	if user.Hangman.Game.Finished {
@@ -81,7 +87,7 @@ func (g *Hangman) CheckGuess(ctx context.Context, userId string, guess string) (
 	}
 
 	if slices.Contains(guessedLetters, guess) {
-		return HangmanCheckData{}, domain.Conflict("User already guessed this letter", err)
+		return HangmanCheckData{}, domain.Conflict("User previously guessed this letter", nil)
 	}
 
 	guessedLetters = append(guessedLetters, guess)
@@ -104,7 +110,7 @@ func (g *Hangman) CheckGuess(ctx context.Context, userId string, guess string) (
 	if !slices.Contains(phrase, "_") {
 		position, err := g.guessCountCache.IncrementHangmanCount(ctx)
 		if err != nil {
-			return HangmanCheckData{}, domain.Internal("An error occurred updating user's position", err)
+			return HangmanCheckData{}, fmt.Errorf("hangman service: check guess: %w", err)
 		}
 
 		user.Hangman.Game.Finished = true
@@ -115,7 +121,7 @@ func (g *Hangman) CheckGuess(ctx context.Context, userId string, guess string) (
 
 	err = g.userCache.UpsertUser(ctx, user)
 	if err != nil {
-		return HangmanCheckData{}, domain.Internal("An error occurred updating user's guess", err)
+		return HangmanCheckData{}, fmt.Errorf("hangman service: check guess: %w", err)
 	}
 
 	return HangmanCheckData{
@@ -132,7 +138,11 @@ func (g *Hangman) CheckGuess(ctx context.Context, userId string, guess string) (
 func (g *Hangman) GetWinningData(ctx context.Context, userId string) (HangmanWinningData, error) {
 	user, err := g.userCache.GetUser(ctx, userId)
 	if err != nil {
-		return HangmanWinningData{}, domain.UserNotFound("User not found", err)
+		if errors.Is(err, domain.ErrUserNotFound) {
+			return HangmanWinningData{}, domain.UserNotFound("User not found", err)
+		} else {
+			return HangmanWinningData{}, fmt.Errorf("hangman service: get winning data: %w", err)
+		}
 	}
 
 	if !user.Hangman.Game.Finished {
