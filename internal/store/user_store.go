@@ -16,7 +16,7 @@ type UserStore interface {
 	GetUser(ctx context.Context, userID string) (domain.User, error)
 	UpsertUser(ctx context.Context, user domain.User) error
 	DropAllUsers(ctx context.Context) error
-	FlushDirty(ctx context.Context) error
+	FlushDirty(ctx context.Context) (int, error)
 	EvictStale() int
 	LockUser(userID string) (unlock func())
 }
@@ -80,6 +80,7 @@ func (s *CachedUserStore) GetUser(ctx context.Context, userID string) (domain.Us
 	}
 
 	s.mu.Lock()
+	user.LastSeen = time.Now()
 	s.userCache[userID] = user
 	s.mu.Unlock()
 
@@ -88,6 +89,8 @@ func (s *CachedUserStore) GetUser(ctx context.Context, userID string) (domain.Us
 
 func (s *CachedUserStore) UpsertUser(ctx context.Context, user domain.User) error {
 	s.mu.Lock()
+	user.Dirty = true
+	user.LastSeen = time.Now()
 	s.userCache[user.UserID] = user
 	s.mu.Unlock()
 
@@ -106,40 +109,41 @@ func (s *CachedUserStore) DropAllUsers(ctx context.Context) error {
 	return nil
 }
 
-func (s *CachedUserStore) FlushDirty(ctx context.Context) error {
+func (s *CachedUserStore) FlushDirty(ctx context.Context) (int, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
+	flushedCount := 0
 	for userID, entry := range s.userCache {
 		if !entry.Dirty {
 			continue
 		}
 
 		if err := s.userRepo.UpsertUserData(ctx, entry); err != nil {
-			return fmt.Errorf("flush dirty users from cache: %w", err)
+			return 0, fmt.Errorf("flush dirty users from cache: %w", err)
 		}
 
 		entry.Dirty = false
 		s.userCache[userID] = entry
+		flushedCount++
 	}
 
-	return nil
+	return flushedCount, nil
 }
 
 func (s *CachedUserStore) EvictStale() int {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
-	userCount := len(s.userCache)
 	cutoff := time.Now().Add(-1 * time.Hour)
 
 	for userID, entry := range s.userCache {
-		if entry.LastSeen.Before(cutoff) {
+		if entry.LastSeen.Before(cutoff) && !entry.Dirty {
 			delete(s.userCache, userID)
 		}
 	}
 
-	return userCount
+	return len(s.userCache)
 }
 
 // LockUser serializes read-modify-write requests for a single user (double-clicks, multiple tabs).

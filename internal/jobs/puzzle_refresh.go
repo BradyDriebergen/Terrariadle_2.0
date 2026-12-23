@@ -77,7 +77,8 @@ func (j *PuzzleRefreshJob) refresh(parent context.Context) (time.Time, error) {
 	j.log.InfoContext(ctx, "refreshing daily answers...")
 
 	now := time.Now()
-	next := j.nextReset(now)
+	// Add a second to avoid returning the same next reset time
+	next := j.nextReset(now.Add(1 * time.Second))
 
 	err := j.answerStore.UpsertAnswers(ctx, domain.DailyAnswers{
 		DailySlash:    j.refreshWeapons(),

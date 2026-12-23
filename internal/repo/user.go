@@ -33,10 +33,16 @@ func (r *MongoUserRepo) GetUser(ctx context.Context, userId string) (domain.User
 
 func (r *MongoUserRepo) UpsertUserData(ctx context.Context, user domain.User) error {
 	err := db.Upsert(ctx, r.database, "user_data", db.Filter{"userId": user.UserID}, fromDomain(user))
-	return fmt.Errorf("upsert user data: %w", err)
+	if err != nil {
+		return fmt.Errorf("upsert user data: %w", err)
+	}
+	return nil
 }
 
 func (r *MongoUserRepo) DropAllUserData(ctx context.Context) error {
 	err := db.DeleteAll(ctx, r.database, "user_data")
-	return fmt.Errorf("drop all user data: %w", err)
+	if err != nil {
+		return fmt.Errorf("drop all user data: %w", err)
+	}
+	return nil
 }

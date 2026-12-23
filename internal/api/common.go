@@ -25,7 +25,9 @@ func (s *Server) guessCountStream(w http.ResponseWriter, r *http.Request) {
 
 	flusher, ok := w.(http.Flusher)
 	if !ok {
-		writeError(w, r, domain.Internal("streaming unsupported", fmt.Errorf("flusher initialization failed: streaming unsupported")))
+		writeError(w, r, domain.Internal("streaming unsupported",
+			fmt.Errorf("flusher initialization failed: streaming unsupported")),
+		)
 		return
 	}
 

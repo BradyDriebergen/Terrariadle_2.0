@@ -28,26 +28,33 @@ func (j *UserFlushJob) Start(ctx context.Context) {
 	for {
 		select {
 		case <-ticker.C:
-			ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 10*time.Second)
-			defer cancel()
+			flushCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 10*time.Second)
 
-			if err := j.userStore.FlushDirty(ctx); err != nil {
-				j.log.Error("user flush error", "error", err)
+			flushedCount, err := j.userStore.FlushDirty(flushCtx)
+			if err != nil {
+				j.log.ErrorContext(flushCtx, "user flush error", "error", err)
 			}
-			count := j.userStore.EvictStale()
+			userCount := j.userStore.EvictStale()
 
-			j.log.Info("dirty user flush complete", "ammount", count)
+			j.log.InfoContext(flushCtx, "dirty user flush complete",
+				"flushed_users", flushedCount,
+				"cached_users", userCount,
+			)
 
+			cancel()
 		case <-ctx.Done():
 			j.log.Info("job stopping")
 
 			flushCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 10*time.Second)
-			defer cancel()
-			if err := j.userStore.FlushDirty(flushCtx); err != nil {
-				j.log.Error("final user flush error:", "error", err)
+
+			flushedCount, err := j.userStore.FlushDirty(flushCtx)
+			if err != nil {
+				j.log.ErrorContext(flushCtx, "final user flush error", "error", err)
 			}
 
-			j.log.Info("job stopped")
+			j.log.InfoContext(flushCtx, "job stopped", "flushed_users", flushedCount)
+
+			cancel()
 			return
 		}
 	}
