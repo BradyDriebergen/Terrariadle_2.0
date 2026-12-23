@@ -2,6 +2,9 @@ package services
 
 import (
 	"context"
+	"errors"
+	"fmt"
+	"log/slog"
 	"slices"
 	"terrariadle-backend/internal/domain"
 	"terrariadle-backend/internal/store"
@@ -10,12 +13,13 @@ import (
 type DailySlashService interface {
 	InitializeGame(ctx context.Context, userId string) (DailySlashInitData, error)
 	GetSearchableWeapons() []SearchWeaponData
-	GetHint(hintNum int) (string, error)
+	GetHint(ctx context.Context, userId string, hintNum int) (string, error)
 	CheckGuess(ctx context.Context, userId string, weaponId int) (DailySlashCheckData, error)
 	GetWinningData(ctx context.Context, userId string) (DailySlashWinningData, error)
 }
 
 type DailySlash struct {
+	log             *slog.Logger
 	answerCache     store.AnswerStore
 	guessCountCache store.GuessCountsStore
 	catalogCache    store.CatalogStore
@@ -40,7 +44,7 @@ func NewDailySlashGame(
 func (g *DailySlash) InitializeGame(ctx context.Context, userId string) (DailySlashInitData, error) {
 	user, err := g.userCache.GetOrCreateUser(ctx, userId)
 	if err != nil {
-		return DailySlashInitData{}, domain.UserNotFound("Error creating user", err)
+		return DailySlashInitData{}, fmt.Errorf("get or create user data from store: %w", err)
 	}
 
 	checks := make(map[int]domain.WeaponChecks, len(user.DailySlash.Checks))
@@ -54,12 +58,12 @@ func (g *DailySlash) InitializeGame(ctx context.Context, userId string) (DailySl
 
 		guessedWeapon, ok := g.catalogCache.GetWeapon(weaponID)
 		if !ok {
-			return DailySlashInitData{}, domain.NotFound("The guessed weapon doesn't exist", nil)
+			return DailySlashInitData{}, fmt.Errorf("failed to find weapon with id: %v: weapon doesn't exist", weaponID)
 		}
 
 		check, ok := checks[guessedWeapon.ID]
 		if !ok {
-			return DailySlashInitData{}, domain.Internal("Weapon does not have check associated with it", nil)
+			return DailySlashInitData{}, fmt.Errorf("failed to find weapon check with the id: %v: check doesn't exist", guessedWeapon.ID)
 		}
 
 		guesses = append(guesses, WeaponGuess{
@@ -70,27 +74,51 @@ func (g *DailySlash) InitializeGame(ctx context.Context, userId string) (DailySl
 
 	previousWeapon := toPreview(g.answerCache.GetAnswers().DailySlash.PrevWeapon)
 
-	return DailySlashInitData{
+	output := DailySlashInitData{
 		PreviousWeapon: previousWeapon,
 		GuessedIDs:     user.DailySlash.Game.Guesses,
 		Guesses:        guesses,
 		Finished:       user.DailySlash.Game.Finished,
-	}, nil
+	}
+
+	return output, nil
 }
 
 func (g *DailySlash) GetSearchableWeapons() []SearchWeaponData {
 	return toSearchableWeapons(g.catalogCache.GetSearchableWeapons())
 }
 
-func (g *DailySlash) GetHint(hintNum int) (string, error) {
+func (g *DailySlash) GetHint(ctx context.Context, userId string, hintNum int) (string, error) {
+	if hintNum < 1 || hintNum > 3 {
+		return "", domain.NotFound("The requested hint does not exist", nil)
+	}
+
+	user, err := g.userCache.GetUser(ctx, userId)
+	if err != nil {
+		if errors.Is(err, domain.ErrUserNotFound) {
+			return "", domain.UserNotFound("User not found", err)
+		} else {
+			return "", fmt.Errorf("get user data from store: %w", err)
+		}
+	}
+
 	weapon := g.answerCache.GetAnswers().DailySlash.CurrentWeapon
 
 	switch hintNum {
 	case 1:
+		if len(user.DailySlash.Game.Guesses) < 4 {
+			return "", domain.Conflict("User has not guessed enough for this hint", nil)
+		}
 		return weapon.ModeObtained, nil
 	case 2:
+		if len(user.DailySlash.Game.Guesses) < 7 {
+			return "", domain.Conflict("User has not guessed enough for this hint", nil)
+		}
 		return weapon.WeaponType, nil
 	case 3:
+		if len(user.DailySlash.Game.Guesses) < 12 {
+			return "", domain.Conflict("User has not guessed enough for this hint", nil)
+		}
 		return weapon.Info.ImagePath, nil
 	default:
 		return "", domain.NotFound("The requested hint does not exist", nil)
@@ -102,7 +130,11 @@ func (g *DailySlash) CheckGuess(ctx context.Context, userId string, weaponId int
 
 	user, err := g.userCache.GetUser(ctx, userId)
 	if err != nil {
-		return DailySlashCheckData{}, domain.UserNotFound("User not found", err)
+		if errors.Is(err, domain.ErrUserNotFound) {
+			return DailySlashCheckData{}, domain.UserNotFound("User not found", err)
+		} else {
+			return DailySlashCheckData{}, fmt.Errorf("get user data from store: %w", err)
+		}
 	}
 
 	if user.DailySlash.Game.Finished {
@@ -125,7 +157,7 @@ func (g *DailySlash) CheckGuess(ctx context.Context, userId string, weaponId int
 	if correct {
 		position, err := g.guessCountCache.IncrementDailySlashCount(ctx)
 		if err != nil {
-			return DailySlashCheckData{}, domain.Internal("An error occurred updating user's position", err)
+			return DailySlashCheckData{}, fmt.Errorf("increment after user guessed correctly: %w", err)
 		}
 
 		user.DailySlash.Game.Finished = true
@@ -137,7 +169,7 @@ func (g *DailySlash) CheckGuess(ctx context.Context, userId string, weaponId int
 
 	err = g.userCache.UpsertUser(ctx, user)
 	if err != nil {
-		return DailySlashCheckData{}, domain.Internal("An error occurred updating user's guess", err)
+		return DailySlashCheckData{}, fmt.Errorf("update user data in store: %w", err)
 	}
 
 	return DailySlashCheckData{
@@ -152,11 +184,15 @@ func (g *DailySlash) CheckGuess(ctx context.Context, userId string, weaponId int
 func (g *DailySlash) GetWinningData(ctx context.Context, userId string) (DailySlashWinningData, error) {
 	user, err := g.userCache.GetUser(ctx, userId)
 	if err != nil {
-		return DailySlashWinningData{}, domain.UserNotFound("User not found", err)
+		if errors.Is(err, domain.ErrUserNotFound) {
+			return DailySlashWinningData{}, domain.UserNotFound("User not found", err)
+		} else {
+			return DailySlashWinningData{}, fmt.Errorf("get user data from store: %w", err)
+		}
 	}
 
 	if !user.DailySlash.Game.Finished {
-		return DailySlashWinningData{}, domain.Conflict("User isn't finished guessing", err)
+		return DailySlashWinningData{}, domain.Conflict("User isn't finished guessing", nil)
 	}
 
 	return DailySlashWinningData{

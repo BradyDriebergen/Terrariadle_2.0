@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"terrariadle-backend/internal/domain"
 	"time"
 
 	"go.mongodb.org/mongo-driver/bson"
@@ -17,8 +18,6 @@ type MongoDB struct {
 }
 
 type Filter map[string]any
-
-var ErrNotFound = mongo.ErrNoDocuments
 
 func Connect(uri, dbName string) (*MongoDB, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
@@ -52,9 +51,9 @@ func FindOne[T any](ctx context.Context, m *MongoDB, collectionName string, filt
 	err := collection.FindOne(ctx, bson.M(filter)).Decode(&result)
 	if err != nil {
 		if errors.Is(err, mongo.ErrNoDocuments) {
-			return nil, ErrNotFound
+			return nil, fmt.Errorf("%w: %w", domain.ErrUserNotFound, err)
 		}
-		return nil, fmt.Errorf("findone %s: %w", collectionName, err)
+		return nil, fmt.Errorf("find one from %s with the filter %v: %w", collectionName, filter, err)
 	}
 
 	return &result, nil
@@ -65,13 +64,13 @@ func GetAll[T any](ctx context.Context, m *MongoDB, collectionName string) ([]T,
 
 	cursor, err := collection.Find(ctx, bson.M{})
 	if err != nil {
-		return nil, fmt.Errorf("failed to query %s: %w", collectionName, err)
+		return nil, fmt.Errorf("get all in %s: %w", collectionName, err)
 	}
 	defer cursor.Close(ctx)
 
 	var result []T
 	if err := cursor.All(ctx, &result); err != nil {
-		return nil, fmt.Errorf("failed to decode %s: %w", collectionName, err)
+		return nil, fmt.Errorf("decode %s into %T: %w", collectionName, result, err)
 	}
 
 	return result, nil
@@ -84,7 +83,7 @@ func Upsert(ctx context.Context, m *MongoDB, collectionName string, filter Filte
 
 	_, err := collection.UpdateOne(ctx, bson.M(filter), bson.M{"$set": update}, opts)
 	if err != nil {
-		return fmt.Errorf("failed to upsert record: %w", err)
+		return fmt.Errorf("upsert %v into document with filter %v: %w", update, filter, err)
 	}
 
 	return nil
@@ -99,7 +98,7 @@ func Increment[T any](ctx context.Context, m *MongoDB, collectionName string, fi
 
 	err := collection.FindOneAndUpdate(ctx, bson.M(filter), bson.M{"$inc": bson.M{field: 1}}, opts).Decode(&result)
 	if err != nil {
-		return nil, fmt.Errorf("failed to increment %s.%s: %w", collectionName, field, err)
+		return nil, fmt.Errorf("increment %s.%s: %w", collectionName, field, err)
 	}
 
 	return &result, nil
@@ -108,7 +107,7 @@ func Increment[T any](ctx context.Context, m *MongoDB, collectionName string, fi
 func DeleteAll(ctx context.Context, m *MongoDB, collectionName string) error {
 	collection := m.client.Database(m.dbName).Collection(collectionName)
 	if _, err := collection.DeleteMany(ctx, bson.D{}); err != nil {
-		return fmt.Errorf("failed to delete all documents from %s.%s: %w", collection.Database().Name(), collection.Name(), err)
+		return fmt.Errorf("delete all documents from %s: %w", collectionName, err)
 	}
 	return nil
 }

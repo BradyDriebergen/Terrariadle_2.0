@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log/slog"
 	"net/http"
 	"os"
 	"os/signal"
@@ -28,12 +29,9 @@ type stores struct {
 	guessCount *store.CachedGuessCountsStore
 }
 
-// Variable assigned by build flag for version number provided by GitHub
-var version = "dev"
-
 func main() {
 	if err := run(); err != nil {
-		fmt.Fprintf(os.Stderr, "error: %v\n", err)
+		slog.Error("fatal", "error", err)
 		os.Exit(1)
 	}
 }
@@ -45,19 +43,28 @@ func run() error {
 	// Read env variables
 	config, err := config.Load()
 	if err != nil {
-		return err
+		return fmt.Errorf("failed to load config: %w", err)
 	}
+
+	// Initialize logger
+	logger := slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{
+		Level: config.LogLevel,
+	}))
+	slog.SetDefault(logger)
 
 	// Connect to the database
 	mongoDB, err := db.Connect(config.MongoURI, config.DBName)
 	if err != nil {
-		return fmt.Errorf("db connect: %w", err)
+		return fmt.Errorf("failed to connect to database: %w", err)
 	}
 	defer func() {
 		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 		defer cancel()
-		db.Close(ctx, mongoDB)
+		if err := db.Close(ctx, mongoDB); err != nil {
+			slog.Error("failed to close database", "error", err)
+		}
 	}()
+	slog.Info("database successfully connected")
 
 	// Set up broker
 	broker := domain.NewBroker()
@@ -67,8 +74,9 @@ func run() error {
 	stores, err := createStores(loadCtx, mongoDB, broker)
 	cancelLoad()
 	if err != nil {
-		return err
+		return fmt.Errorf("failed to initialize stores: %w", err)
 	}
+	slog.Info("stores created and seeded")
 
 	// Waitgroup used to ensure jobs finish before closing the db connection
 	jobCtx, cancelJobs := context.WithCancel(context.Background())
@@ -81,15 +89,19 @@ func run() error {
 	srvCtx, cancelSrv := context.WithCancel(context.Background())
 	defer cancelSrv()
 
-	srv := api.NewServer(srvCtx, ":"+config.Port, buildServerDependencies(stores, broker))
+	serverDependencies, err := buildServerDependencies(stores, broker)
+	if err != nil {
+		return fmt.Errorf("failed to build server dependencies: %w", err)
+	}
+
+	srv := api.NewServer(srvCtx, ":"+config.Port, serverDependencies)
 	errCh := make(chan error, 1)
 	go func() {
 		if err := srv.Start(); err != nil && !errors.Is(err, http.ErrServerClosed) {
-			errCh <- fmt.Errorf("server error: %w", err)
+			errCh <- fmt.Errorf("failed to start stores: %w", err)
 		}
 	}()
-
-	fmt.Printf("Starting Terrariadle, listening on port :%s\n", config.Port)
+	slog.Info("terrariadle server started", "port", config.Port)
 
 	select {
 	case err := <-errCh:
@@ -98,8 +110,7 @@ func run() error {
 		stop() // a second signal kills the process immediately
 	}
 
-	fmt.Printf("shutting down\n")
-
+	slog.Info("shutting down server")
 	cancelSrv()
 	shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
@@ -107,12 +118,11 @@ func run() error {
 		return fmt.Errorf("shutdown error: %w", err)
 	}
 
-	fmt.Printf("Server shutdown, moving onto jobs\n")
-
+	slog.Info("shutting down jobs")
 	cancelJobs()
 	jobsWG.Wait()
 
-	fmt.Printf("server stopped cleanly\n")
+	slog.Info("server shutdown cleanly")
 	return nil
 }
 
@@ -123,15 +133,15 @@ func createStores(ctx context.Context, mongoDB *db.MongoDB, broker *domain.Broke
 
 	catalog, err := store.NewCatalogStore(ctx, catalogRepo)
 	if err != nil {
-		return nil, fmt.Errorf("catalog store: %w", err)
+		return nil, fmt.Errorf("initialize catalog store: %w", err)
 	}
 	answer, err := store.NewAnswerStore(ctx, answerRepo, catalog)
 	if err != nil {
-		return nil, fmt.Errorf("answer store: %w", err)
+		return nil, fmt.Errorf("initialize answer store: %w", err)
 	}
 	guessCount, err := store.NewGuessCountStore(ctx, answerRepo, broker)
 	if err != nil {
-		return nil, fmt.Errorf("guess count store: %w", err)
+		return nil, fmt.Errorf("initialize guess count store: %w", err)
 	}
 	user := store.NewUserStore(userRepo)
 
@@ -143,7 +153,12 @@ func createStores(ctx context.Context, mongoDB *db.MongoDB, broker *domain.Broke
 	}, nil
 }
 
-func buildServerDependencies(s *stores, b *domain.Broker) api.ServerDependencies {
+func buildServerDependencies(s *stores, b *domain.Broker) (api.ServerDependencies, error) {
+	frontend, err := web.Assets()
+	if err != nil {
+		return api.ServerDependencies{}, fmt.Errorf("load frontend file system: %w", err)
+	}
+
 	return api.ServerDependencies{
 		DailySlash:  services.NewDailySlashGame(s.answer, s.guessCount, s.catalog, s.user),
 		Connections: services.NewConnectionsGame(s.answer, s.guessCount, s.catalog, s.user),
@@ -152,8 +167,8 @@ func buildServerDependencies(s *stores, b *domain.Broker) api.ServerDependencies
 		TerraTrivia: services.NewTerraTriviaGame(s.answer, s.guessCount, s.catalog, s.user),
 		Common:      services.NewCommonServices(s.guessCount, s.answer, s.user),
 		Broker:      b,
-		FrontendFS:  web.Assets(),
-	}
+		FrontendFS:  frontend,
+	}, nil
 }
 
 func startBackgroundJobs(ctx context.Context, wg *sync.WaitGroup, s *stores, resetSchedule domain.NextResetFunc) {

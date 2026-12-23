@@ -38,10 +38,10 @@ type CachedCatalogStore struct {
 func NewCatalogStore(ctx context.Context, catalogRepo repo.CatalogRepo) (*CachedCatalogStore, error) {
 	weaponData, err := catalogRepo.GetWeapons(ctx)
 	if err != nil {
-		return nil, fmt.Errorf("new-catalog-store: failed to initialize: %w", err)
+		return nil, fmt.Errorf("get weapons to cache: %w", err)
 	}
 	if len(weaponData) == 0 {
-		return nil, fmt.Errorf("new-catalog-store: no weapons found")
+		return nil, fmt.Errorf("no weapons found in the database")
 	}
 	weapons := indexByID(weaponData, func(w domain.Weapon) int { return w.ID })
 
@@ -52,19 +52,19 @@ func NewCatalogStore(ctx context.Context, catalogRepo repo.CatalogRepo) (*Cached
 
 	categoryData, err := catalogRepo.GetCategories(ctx)
 	if err != nil {
-		return nil, fmt.Errorf("new-catalog-store: failed to initialize: %w", err)
+		return nil, fmt.Errorf("get categories to cache: %w", err)
 	}
 	if len(categoryData) == 0 {
-		return nil, fmt.Errorf("new-catalog-store: no categories found")
+		return nil, fmt.Errorf("no categories found in the database")
 	}
 	categories := indexByID(categoryData, func(c domain.Category) int { return c.ID })
 
 	npcData, err := catalogRepo.GetNpcs(ctx)
 	if err != nil {
-		return nil, fmt.Errorf("new-catalog-store: failed to initialize: %w", err)
+		return nil, fmt.Errorf("get npcs to cache: %w", err)
 	}
 	if len(npcData) == 0 {
-		return nil, fmt.Errorf("new-catalog-store: no npcs found")
+		return nil, fmt.Errorf("no npcs found in the database")
 	}
 	npcs := indexByID(npcData, func(n domain.Npc) int { return n.ID })
 
@@ -75,19 +75,19 @@ func NewCatalogStore(ctx context.Context, catalogRepo repo.CatalogRepo) (*Cached
 
 	enemyData, err := catalogRepo.GetEnemies(ctx)
 	if err != nil {
-		return nil, fmt.Errorf("new-catalog-store: failed to initialize: %w", err)
+		return nil, fmt.Errorf("get enemies to cache: %w", err)
 	}
 	if len(enemyData) == 0 {
-		return nil, fmt.Errorf("new-catalog-store: no enemies found")
+		return nil, fmt.Errorf("no enemies found in the database")
 	}
 	enemies := indexByID(enemyData, func(e domain.Enemy) int { return e.ID })
 
 	triviaData, err := catalogRepo.GetTriviaQuestions(ctx)
 	if err != nil {
-		return nil, fmt.Errorf("new-catalog-store: failed to initialize: %w", err)
+		return nil, fmt.Errorf("get trivia questions to cache: %w", err)
 	}
 	if len(triviaData) == 0 {
-		return nil, fmt.Errorf("new-catalog-store: no trivia questions found")
+		return nil, fmt.Errorf("no trivia questions found in the database")
 	}
 	triviaQuestions := indexByID(triviaData, func(e domain.TriviaQuestion) int { return e.ID })
 

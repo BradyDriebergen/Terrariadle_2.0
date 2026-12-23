@@ -14,7 +14,7 @@ func (s *Server) checkHealth(w http.ResponseWriter, r *http.Request) {
 func (s *Server) getRemainingTime(w http.ResponseWriter, r *http.Request) {
 	remaining := s.deps.Common.GetRemainingTime()
 
-	writeJSON(w, http.StatusOK, remaining)
+	writeJSON(w, r, http.StatusOK, remaining)
 }
 
 func (s *Server) guessCountStream(w http.ResponseWriter, r *http.Request) {
@@ -25,13 +25,15 @@ func (s *Server) guessCountStream(w http.ResponseWriter, r *http.Request) {
 
 	flusher, ok := w.(http.Flusher)
 	if !ok {
-		http.Error(w, "streaming unsupported", http.StatusInternalServerError)
+		writeError(w, r, domain.Internal("streaming unsupported",
+			fmt.Errorf("flusher initialization failed: streaming unsupported")),
+		)
 		return
 	}
 
 	mode := domain.GameMode(r.URL.Query().Get("mode"))
 	if !validGameMode(mode) {
-		http.Error(w, "invalid game mode", http.StatusBadRequest)
+		writeError(w, r, domain.InvalidInput("invalid game mode", nil))
 		return
 	}
 
@@ -65,13 +67,11 @@ func (s *Server) guessCountStream(w http.ResponseWriter, r *http.Request) {
 func (s *Server) getUserGameStatuses(w http.ResponseWriter, r *http.Request) {
 	userID, ok := getUserID(r)
 	if !ok {
-		writeError(w, http.StatusBadRequest, "missing user_id")
+		writeError(w, r, domain.InvalidInput("Missing user id", nil))
 		return
 	}
 
 	result := s.deps.Common.GetUserFinishedGames(r.Context(), userID)
 
-	if err := writeJSON(w, http.StatusOK, result); err != nil {
-		// Add logger later
-	}
+	writeJSON(w, r, http.StatusOK, result)
 }

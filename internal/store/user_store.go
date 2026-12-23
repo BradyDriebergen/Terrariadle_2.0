@@ -16,8 +16,8 @@ type UserStore interface {
 	GetUser(ctx context.Context, userID string) (domain.User, error)
 	UpsertUser(ctx context.Context, user domain.User) error
 	DropAllUsers(ctx context.Context) error
-	FlushDirty(ctx context.Context) error
-	EvictStale()
+	FlushDirty(ctx context.Context) (int, error)
+	EvictStale() int
 	LockUser(userID string) (unlock func())
 }
 
@@ -38,7 +38,6 @@ func NewUserStore(userRepo repo.UserRepo) *CachedUserStore {
 	}
 }
 
-// GetOrCreateUser returns from cache if present, otherwise fetches from repo and caches.
 func (s *CachedUserStore) GetOrCreateUser(ctx context.Context, userID string) (domain.User, error) {
 	s.mu.RLock()
 	if user, ok := s.userCache[userID]; ok {
@@ -49,11 +48,11 @@ func (s *CachedUserStore) GetOrCreateUser(ctx context.Context, userID string) (d
 
 	user, err := s.userRepo.GetUser(ctx, userID)
 	if err != nil {
-		if errors.Is(err, repo.ErrNotFound) {
+		if errors.Is(err, domain.ErrUserNotFound) {
 			// If no user is found, make a new one and put it in the cache
 			user = createNewUser(userID)
 		} else {
-			return domain.User{}, fmt.Errorf("store: GetUser: %w", err)
+			return domain.User{}, fmt.Errorf("pull user from database (not in cache): %w", err)
 		}
 	}
 
@@ -77,10 +76,11 @@ func (s *CachedUserStore) GetUser(ctx context.Context, userID string) (domain.Us
 
 	user, err := s.userRepo.GetUser(ctx, userID)
 	if err != nil {
-		return domain.User{}, fmt.Errorf("store: GetUser: %w", err)
+		return domain.User{}, fmt.Errorf("pull user from database (not in cache): %w", err)
 	}
 
 	s.mu.Lock()
+	user.LastSeen = time.Now()
 	s.userCache[userID] = user
 	s.mu.Unlock()
 
@@ -88,11 +88,9 @@ func (s *CachedUserStore) GetUser(ctx context.Context, userID string) (domain.Us
 }
 
 func (s *CachedUserStore) UpsertUser(ctx context.Context, user domain.User) error {
-	if err := s.userRepo.UpsertUserData(ctx, user); err != nil {
-		return fmt.Errorf("store: UpsertUser: %w", err)
-	}
-
 	s.mu.Lock()
+	user.Dirty = true
+	user.LastSeen = time.Now()
 	s.userCache[user.UserID] = user
 	s.mu.Unlock()
 
@@ -101,7 +99,7 @@ func (s *CachedUserStore) UpsertUser(ctx context.Context, user domain.User) erro
 
 func (s *CachedUserStore) DropAllUsers(ctx context.Context) error {
 	if err := s.userRepo.DropAllUserData(ctx); err != nil {
-		return fmt.Errorf("store: DropAllUsers: %w", err)
+		return fmt.Errorf("clear user data from cache: %w", err)
 	}
 
 	s.mu.Lock()
@@ -111,40 +109,44 @@ func (s *CachedUserStore) DropAllUsers(ctx context.Context) error {
 	return nil
 }
 
-func (s *CachedUserStore) FlushDirty(ctx context.Context) error {
+func (s *CachedUserStore) FlushDirty(ctx context.Context) (int, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
+	flushedCount := 0
 	for userID, entry := range s.userCache {
 		if !entry.Dirty {
 			continue
 		}
 
 		if err := s.userRepo.UpsertUserData(ctx, entry); err != nil {
-			return fmt.Errorf("store: flush-dirty: %w", err)
+			return 0, fmt.Errorf("flush dirty users from cache: %w", err)
 		}
 
 		entry.Dirty = false
 		s.userCache[userID] = entry
+		flushedCount++
 	}
 
-	return nil
+	return flushedCount, nil
 }
 
-func (s *CachedUserStore) EvictStale() {
+func (s *CachedUserStore) EvictStale() int {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
 	cutoff := time.Now().Add(-1 * time.Hour)
+
 	for userID, entry := range s.userCache {
-		if entry.LastSeen.Before(cutoff) {
+		if entry.LastSeen.Before(cutoff) && !entry.Dirty {
 			delete(s.userCache, userID)
 		}
 	}
+
+	return len(s.userCache)
 }
 
 // LockUser serializes read-modify-write requests for a single user (double-clicks, multiple tabs).
-// Usage: defer s.LockUser(userID)()
 func (s *CachedUserStore) LockUser(userID string) (unlock func()) {
 	h := fnv.New32a()
 	h.Write([]byte(userID))

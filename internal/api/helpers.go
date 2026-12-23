@@ -3,44 +3,71 @@ package api
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
+	"log/slog"
 	"net/http"
 	"terrariadle-backend/internal/domain"
 )
+
+type errorResponse struct {
+	Error string `json:"error"`
+}
 
 func getUserID(r *http.Request) (string, bool) {
 	id := r.URL.Query().Get("user_id")
 	return id, id != ""
 }
 
-func writeJSON(w http.ResponseWriter, status int, data any) error {
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(status)
-	return json.NewEncoder(w).Encode(data)
-}
-
-func writeError(w http.ResponseWriter, status int, msg string) {
-	writeJSON(w, status, map[string]string{"error": msg})
-}
-
-func handleError(w http.ResponseWriter, err error) {
-	if appErr, ok := errors.AsType[*domain.AppError](err); ok {
-		switch appErr.Code {
-		case domain.ErrUsrNotFound:
-			writeError(w, http.StatusUnauthorized, appErr.Message+appErr.Err.Error())
-		case domain.ErrNotFound:
-			writeError(w, http.StatusNotFound, appErr.Message)
-		case domain.ErrConflict:
-			writeError(w, http.StatusConflict, appErr.Message)
-		case domain.ErrInvalidInput:
-			writeError(w, http.StatusBadRequest, appErr.Message)
-		case domain.ErrInternal:
-			writeError(w, http.StatusInternalServerError, "something went wrong")
-		default:
-			writeError(w, http.StatusInternalServerError, "something went wrong")
-		}
+func writeJSON(w http.ResponseWriter, r *http.Request, status int, data any) {
+	body, err := json.Marshal(data)
+	if err != nil {
+		writeError(w, r, fmt.Errorf("marshal response: %w", err))
 		return
 	}
-	writeError(w, http.StatusInternalServerError, "something went wrong")
+
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(status)
+	if _, err := w.Write(body); err != nil {
+		slog.DebugContext(r.Context(), "write response failed", "err", err)
+	}
+}
+
+func writeError(w http.ResponseWriter, r *http.Request, err error) {
+	status := http.StatusInternalServerError
+	msg := "something went wrong"
+
+	var appErr *domain.AppError
+	if errors.As(err, &appErr) {
+		status = handleError(appErr.Code)
+		msg = appErr.Message
+	}
+
+	if status >= 500 {
+		slog.ErrorContext(r.Context(), "request failed",
+			"err", err,
+			"method", r.Method,
+			"path", r.URL.Path,
+		)
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(status)
+	json.NewEncoder(w).Encode(errorResponse{Error: msg})
+}
+
+func handleError(code domain.ErrCode) int {
+	switch code {
+	case domain.ErrUsrNotFound:
+		return http.StatusUnauthorized
+	case domain.ErrNotFound:
+		return http.StatusNotFound
+	case domain.ErrConflict:
+		return http.StatusConflict
+	case domain.ErrInvalidInput:
+		return http.StatusBadRequest
+	default:
+		return http.StatusInternalServerError
+	}
 }
 
 func validGameMode(m domain.GameMode) bool {

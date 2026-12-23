@@ -2,36 +2,59 @@ package jobs
 
 import (
 	"context"
-	"log"
+	"log/slog"
 	"terrariadle-backend/internal/store"
 	"time"
 )
 
 type UserFlushJob struct {
+	log       *slog.Logger
 	userStore store.UserStore
 }
 
 func NewUserFlush(us store.UserStore) *UserFlushJob {
-	return &UserFlushJob{userStore: us}
+	return &UserFlushJob{
+		log:       slog.Default().With("job", "user_flusher"),
+		userStore: us,
+	}
 }
 
 func (j *UserFlushJob) Start(ctx context.Context) {
+	j.log.Info("job started")
+
 	ticker := time.NewTicker(30 * time.Second)
 	defer ticker.Stop()
 
 	for {
 		select {
 		case <-ticker.C:
-			if err := j.userStore.FlushDirty(ctx); err != nil {
-				log.Printf("flush error: %v", err)
-			}
-			j.userStore.EvictStale()
-		case <-ctx.Done():
 			flushCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 10*time.Second)
-			defer cancel()
-			if err := j.userStore.FlushDirty(flushCtx); err != nil {
-				log.Printf("final flush error: %v", err)
+
+			flushedCount, err := j.userStore.FlushDirty(flushCtx)
+			if err != nil {
+				j.log.ErrorContext(flushCtx, "user flush error", "error", err)
 			}
+			userCount := j.userStore.EvictStale()
+
+			j.log.InfoContext(flushCtx, "dirty user flush complete",
+				"flushed_users", flushedCount,
+				"cached_users", userCount,
+			)
+
+			cancel()
+		case <-ctx.Done():
+			j.log.Info("job stopping")
+
+			flushCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 10*time.Second)
+
+			flushedCount, err := j.userStore.FlushDirty(flushCtx)
+			if err != nil {
+				j.log.ErrorContext(flushCtx, "final user flush error", "error", err)
+			}
+
+			j.log.InfoContext(flushCtx, "job stopped", "flushed_users", flushedCount)
+
+			cancel()
 			return
 		}
 	}
