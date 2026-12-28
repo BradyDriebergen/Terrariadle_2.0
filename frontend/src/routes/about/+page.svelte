@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { fly } from 'svelte/transition';
 
 	let width: number = $state(0);
@@ -47,9 +48,9 @@
 
 	<p>
 		Welcome to Terrariadle! This is a passion project based on the best game ever,
-		<a class="link" href="https://terraria.org/" target="_blank" rel="noopener noreferrer"
-			>Terraria</a
-		>. I appreciate you stopping by and taking the time to read this.
+		<a class="link" href="https://terraria.org/" target="_blank" rel="noopener noreferrer">
+			Terraria
+		</a>. I appreciate you stopping by and taking the time to read this.
 	</p>
 
 	<p>
@@ -58,25 +59,29 @@
 			class="link"
 			href="https://www.nytimes.com/games/wordle/index.html"
 			target="_blank"
-			rel="noopener noreferrer">Wordle</a
-		>,
+			rel="noopener noreferrer"
+		>
+			Wordle
+		</a>,
 		<a class="link" href="https://loldle.net/" target="_blank" rel="noopener noreferrer">Loldle</a>,
 		<a
 			class="link"
 			href="https://www.nytimes.com/games/connections"
 			target="_blank"
-			rel="noopener noreferrer">Connections</a
-		>, and
-		<a class="link" href="https://puzzles.usatoday.com/" target="_blank" rel="noopener noreferrer"
-			>Crossword</a
-		>. I wanted to make a version of these daily puzzles based on my all-time favorite game.
+			rel="noopener noreferrer"
+		>
+			Connections
+		</a>, and
+		<a class="link" href="https://puzzles.usatoday.com/" target="_blank" rel="noopener noreferrer">
+			Crossword
+		</a>. I wanted to make a version of these daily puzzles based on my all-time favorite game.
 	</p>
 
 	<p>
 		This project aims to remake another developer's project:
-		<a class="link" href="https://www.terradle.com/" target="_blank" rel="noopener noreferrer"
-			>Terradle</a
-		>. They did an amazing job on his site but I wanted to expand and improve on the idea.
+		<a class="link" href="https://www.terradle.com/" target="_blank" rel="noopener noreferrer">
+			Terradle
+		</a>. They did an amazing job on his site but I wanted to expand and improve on the idea.
 	</p>
 
 	<p>
@@ -86,14 +91,20 @@
 	</p>
 
 	<p>
-		Found a bug <img src="/emojis/Bug.png" alt="" class="emoji-icons" />, have a suggestion
-		<img src="/emojis/Suggestion.png" alt="" class="emoji-icons" />, or you want to say hi
-		<img src="/emojis/Heart.png" alt="" class="emoji-icons" /> ?
+		No agentic coding was used in the making of this project. The goal of this project was to be a
+		learning experience for me, and the only AI tool used during development was chat. The chat tool
+		was used as a way for clarifying questions and learning more about how to implement certain
+		features.
+	</p>
+
+	<p>
+		Found a bug, have a suggestion, or you want to say hi? You can contact me
+		<a class="link" href={resolve('/contact')}>here</a>
 	</p>
 
 	<p>
 		If you'd like to support the game, you can
-		<a class="link" href="https://ko-fi.com/bytebeard" target="_blank" rel="noopener noreferrer">
+		<a class="link" href="https://ko-fi.com/terrariadle" target="_blank" rel="noopener noreferrer">
 			buy me a cup of coffee!
 		</a>
 		<img src="/emojis/Coffee.png" alt="" id="coffee" />
@@ -181,10 +192,12 @@
 			class="link"
 			href="https://www.nytimes.com/games/connections"
 			target="_blank"
-			rel="noopener noreferrer">Connections</a
-		>. The goal of this game is to find groups of four objects that share something in common. Once
-		you've selected four objects, click submit to check if your guess is correct. You have to find
-		all four groups without making four mistakes.
+			rel="noopener noreferrer"
+		>
+			Connections
+		</a>. The goal of this game is to find groups of four objects that share something in common.
+		Once you've selected four objects, click submit to check if your guess is correct. You have to
+		find all four groups without making four mistakes.
 	</p>
 	<p>
 		Because this is based on Terraria, each catagory will be based on different parts of the game.
@@ -330,14 +343,6 @@
 		list-style-type: none;
 		margin: 0;
 		padding: 0;
-	}
-
-	.emoji-icons {
-		max-width: 15px;
-		max-height: 15px;
-		width: 15px;
-		height: 15px;
-		object-fit: contain;
 	}
 
 	@media (max-width: 700px) {

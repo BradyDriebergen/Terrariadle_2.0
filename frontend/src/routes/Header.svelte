@@ -7,7 +7,9 @@
 	import { session } from '#lib/store/session.svelte.ts';
 	import logo from '#lib/assets/TerrariadleLogo.webp';
 
-	let isHome = $derived(page.url.pathname === '/' || page.url.pathname === '/about');
+	let isHome = $derived(
+		page.url.pathname === '/' || page.url.pathname === '/about' || page.url.pathname === '/contact'
+	);
 	// svelte-ignore state_referenced_locally
 	let headerHeight = new Spring(isHome ? 140 : 100);
 
