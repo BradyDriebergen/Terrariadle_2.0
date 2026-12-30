@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"terrariadle-backend/internal/broker"
 	"terrariadle-backend/internal/domain"
 )
 
@@ -31,7 +32,7 @@ func (s *Server) guessCountStream(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	mode := domain.GameMode(r.URL.Query().Get("mode"))
+	mode := broker.GameMode(r.URL.Query().Get("mode"))
 	if !validGameMode(mode) {
 		writeError(w, r, domain.InvalidInput("invalid game mode", nil))
 		return
@@ -42,7 +43,7 @@ func (s *Server) guessCountStream(w http.ResponseWriter, r *http.Request) {
 
 	// Ignore error because it's already accounted for
 	initialCount, _ := s.deps.Common.GetGuessCount(mode)
-	initialEvent := domain.GuessCountEvent{GameMode: mode, Count: initialCount}
+	initialEvent := broker.GuessCountEvent{GameMode: mode, Count: initialCount}
 	data, _ := json.Marshal(initialEvent)
 	fmt.Fprintf(w, "data: %s\n\n", data)
 	flusher.Flush()

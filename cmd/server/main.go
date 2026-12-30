@@ -11,6 +11,7 @@ import (
 	"sync"
 	"syscall"
 	"terrariadle-backend/internal/api"
+	"terrariadle-backend/internal/broker"
 	"terrariadle-backend/internal/config"
 	"terrariadle-backend/internal/db"
 	"terrariadle-backend/internal/domain"
@@ -67,7 +68,7 @@ func run() error {
 	slog.Info("database successfully connected")
 
 	// Set up broker
-	broker := domain.NewBroker()
+	broker := broker.NewBroker()
 
 	// Preload in-memory caches
 	loadCtx, cancelLoad := context.WithTimeout(interruptCtx, 15*time.Second)
@@ -126,7 +127,7 @@ func run() error {
 	return nil
 }
 
-func createStores(ctx context.Context, mongoDB *db.MongoDB, broker *domain.Broker) (*stores, error) {
+func createStores(ctx context.Context, mongoDB *db.MongoDB, broker *broker.Broker) (*stores, error) {
 	userRepo := repo.NewUserRepo(mongoDB)
 	catalogRepo := repo.NewCatalogRepo(mongoDB)
 	answerRepo := repo.NewAnswerRepo(mongoDB)
@@ -153,7 +154,7 @@ func createStores(ctx context.Context, mongoDB *db.MongoDB, broker *domain.Broke
 	}, nil
 }
 
-func buildServerDependencies(s *stores, b *domain.Broker) (api.ServerDependencies, error) {
+func buildServerDependencies(s *stores, b *broker.Broker) (api.ServerDependencies, error) {
 	frontend, err := web.Assets()
 	if err != nil {
 		return api.ServerDependencies{}, fmt.Errorf("load frontend file system: %w", err)

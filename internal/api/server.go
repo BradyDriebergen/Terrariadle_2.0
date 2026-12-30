@@ -5,7 +5,7 @@ import (
 	"io/fs"
 	"net"
 	"net/http"
-	"terrariadle-backend/internal/domain"
+	"terrariadle-backend/internal/broker"
 	"terrariadle-backend/internal/services"
 	"time"
 )
@@ -24,7 +24,7 @@ type ServerDependencies struct {
 	Hangman     services.HangmanService
 	TerraTrivia services.TerraTriviaService
 	Common      services.CommonService
-	Broker      domain.GuessCountBroker
+	Broker      broker.GuessCountBroker
 	FrontendFS  fs.FS
 }
 

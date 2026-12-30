@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"terrariadle-backend/internal/broker"
 	"terrariadle-backend/internal/domain"
 )
 
@@ -70,13 +71,13 @@ func handleError(code domain.ErrCode) int {
 	}
 }
 
-func validGameMode(m domain.GameMode) bool {
+func validGameMode(m broker.GameMode) bool {
 	switch m {
-	case domain.GameModeDailySlash,
-		domain.GameModeConnections,
-		domain.GameModeGuessTheNpc,
-		domain.GameModeHangman,
-		domain.GameModeTerraTrivia:
+	case broker.GameModeDailySlash,
+		broker.GameModeConnections,
+		broker.GameModeGuessTheNpc,
+		broker.GameModeHangman,
+		broker.GameModeTerraTrivia:
 		return true
 	}
 	return false

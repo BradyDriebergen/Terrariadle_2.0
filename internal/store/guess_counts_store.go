@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"sync"
+	"terrariadle-backend/internal/broker"
 	"terrariadle-backend/internal/domain"
 	"terrariadle-backend/internal/repo"
 	"time"
@@ -24,13 +25,13 @@ type CachedGuessCountsStore struct {
 	mu               sync.RWMutex
 	guessCountsCache domain.PlayerGuessCounts
 	generation       int // bumped on every reset, so in-flight increments from before the reset are ignored
-	broker           domain.GuessCountBroker
+	broker           broker.GuessCountBroker
 }
 
 func NewGuessCountStore(
 	ctx context.Context,
 	answerRepo repo.AnswerRepo,
-	broker domain.GuessCountBroker,
+	broker broker.GuessCountBroker,
 ) (*CachedGuessCountsStore, error) {
 
 	guessCounts, err := answerRepo.GetGuessCounts(ctx)
@@ -72,7 +73,7 @@ func (s *CachedGuessCountsStore) IncrementDailySlashCount(ctx context.Context) (
 	if err != nil {
 		return 0, fmt.Errorf("increment daily slash count: %w", err)
 	}
-	s.broker.Publish(domain.GuessCountEvent{GameMode: domain.GameModeDailySlash, Count: count})
+	s.broker.Publish(broker.GuessCountEvent{GameMode: broker.GameModeDailySlash, Count: count})
 	return count, nil
 }
 
@@ -81,7 +82,7 @@ func (s *CachedGuessCountsStore) IncrementConnectionsCount(ctx context.Context) 
 	if err != nil {
 		return 0, fmt.Errorf("increment connections count: %w", err)
 	}
-	s.broker.Publish(domain.GuessCountEvent{GameMode: domain.GameModeConnections, Count: count})
+	s.broker.Publish(broker.GuessCountEvent{GameMode: broker.GameModeConnections, Count: count})
 	return count, nil
 }
 
@@ -90,7 +91,7 @@ func (s *CachedGuessCountsStore) IncrementGuessTheNpcCount(ctx context.Context) 
 	if err != nil {
 		return 0, fmt.Errorf("increment guess the npc count: %w", err)
 	}
-	s.broker.Publish(domain.GuessCountEvent{GameMode: domain.GameModeGuessTheNpc, Count: count})
+	s.broker.Publish(broker.GuessCountEvent{GameMode: broker.GameModeGuessTheNpc, Count: count})
 	return count, nil
 }
 
@@ -99,7 +100,7 @@ func (s *CachedGuessCountsStore) IncrementHangmanCount(ctx context.Context) (int
 	if err != nil {
 		return 0, fmt.Errorf("increment hangman count: %w", err)
 	}
-	s.broker.Publish(domain.GuessCountEvent{GameMode: domain.GameModeHangman, Count: count})
+	s.broker.Publish(broker.GuessCountEvent{GameMode: broker.GameModeHangman, Count: count})
 	return count, nil
 }
 
@@ -108,7 +109,7 @@ func (s *CachedGuessCountsStore) IncrementTerraTriviaCount(ctx context.Context) 
 	if err != nil {
 		return 0, fmt.Errorf("increment terratrivia count: %w", err)
 	}
-	s.broker.Publish(domain.GuessCountEvent{GameMode: domain.GameModeTerraTrivia, Count: count})
+	s.broker.Publish(broker.GuessCountEvent{GameMode: broker.GameModeTerraTrivia, Count: count})
 	return count, nil
 }
 

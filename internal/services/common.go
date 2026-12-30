@@ -2,6 +2,7 @@ package services
 
 import (
 	"context"
+	"terrariadle-backend/internal/broker"
 	"terrariadle-backend/internal/domain"
 	"terrariadle-backend/internal/store"
 	"time"
@@ -9,7 +10,7 @@ import (
 
 type CommonService interface {
 	GetRemainingTime() int
-	GetGuessCount(game domain.GameMode) (int, error)
+	GetGuessCount(game broker.GameMode) (int, error)
 	GetUserFinishedGames(ctx context.Context, userId string) UserGameStatuses
 }
 
@@ -40,7 +41,7 @@ func (s *Common) GetRemainingTime() int {
 	return int(remaining.Seconds())
 }
 
-func (s *Common) GetGuessCount(game domain.GameMode) (int, error) {
+func (s *Common) GetGuessCount(game broker.GameMode) (int, error) {
 	switch game {
 	case "daily_slash":
 		return s.guessCountCache.GetGuessCounts().DailySlashCount, nil
