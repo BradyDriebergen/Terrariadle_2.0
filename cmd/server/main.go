@@ -90,12 +90,16 @@ func run() error {
 	srvCtx, cancelSrv := context.WithCancel(context.Background())
 	defer cancelSrv()
 
-	serverDependencies, err := buildServerDependencies(stores, broker)
+	// Shutdown signal triggered by the shutdown of the server.
+	shutdown := make(chan struct{})
+
+	serverDependencies := buildServerHandlers(stores, broker, shutdown)
+	frontend, err := web.Assets()
 	if err != nil {
-		return fmt.Errorf("failed to build server dependencies: %w", err)
+		return fmt.Errorf("load frontend file system: %w", err)
 	}
 
-	srv := api.NewServer(srvCtx, ":"+config.Port, serverDependencies)
+	srv := api.NewServer(srvCtx, ":"+config.Port, serverDependencies, frontend, shutdown)
 	errCh := make(chan error, 1)
 	go func() {
 		if err := srv.Start(); err != nil && !errors.Is(err, http.ErrServerClosed) {
@@ -112,7 +116,6 @@ func run() error {
 	}
 
 	slog.Info("shutting down server")
-	cancelSrv()
 	shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	if err := srv.Shutdown(shutdownCtx); err != nil {
@@ -154,22 +157,22 @@ func createStores(ctx context.Context, mongoDB *db.MongoDB, broker *broker.Broke
 	}, nil
 }
 
-func buildServerDependencies(s *stores, b *broker.Broker) (api.ServerDependencies, error) {
-	frontend, err := web.Assets()
-	if err != nil {
-		return api.ServerDependencies{}, fmt.Errorf("load frontend file system: %w", err)
-	}
+func buildServerHandlers(s *stores, b *broker.Broker, shutdown chan struct{}) api.ServerHandlers {
+	dailySlashService := services.NewDailySlashGame(s.answer, s.guessCount, s.catalog, s.user)
+	connectionsService := services.NewConnectionsGame(s.answer, s.guessCount, s.catalog, s.user)
+	guessTheNpcService := services.NewGuessTheNpcGame(s.answer, s.guessCount, s.catalog, s.user)
+	hangmanService := services.NewHangmanGame(s.answer, s.guessCount, s.catalog, s.user)
+	terraTriviaService := services.NewTerraTriviaGame(s.answer, s.guessCount, s.catalog, s.user)
+	commonService := services.NewCommonService(s.guessCount, s.answer, s.user)
 
-	return api.ServerDependencies{
-		DailySlash:  services.NewDailySlashGame(s.answer, s.guessCount, s.catalog, s.user),
-		Connections: services.NewConnectionsGame(s.answer, s.guessCount, s.catalog, s.user),
-		GuessTheNpc: services.NewGuessTheNpcGame(s.answer, s.guessCount, s.catalog, s.user),
-		Hangman:     services.NewHangmanGame(s.answer, s.guessCount, s.catalog, s.user),
-		TerraTrivia: services.NewTerraTriviaGame(s.answer, s.guessCount, s.catalog, s.user),
-		Common:      services.NewCommonServices(s.guessCount, s.answer, s.user),
-		Broker:      b,
-		FrontendFS:  frontend,
-	}, nil
+	return api.ServerHandlers{
+		DailySlash:  api.NewDailySlashHandler(dailySlashService),
+		Connections: api.NewConnectionsHandler(connectionsService),
+		GuessTheNpc: api.NewGuessTheNpcHandler(guessTheNpcService),
+		Hangman:     api.NewHangmanHandler(hangmanService),
+		TerraTrivia: api.NewTerraTriviaHandler(terraTriviaService),
+		Common:      api.NewCommonHandler(commonService, b, shutdown),
+	}
 }
 
 func startBackgroundJobs(ctx context.Context, wg *sync.WaitGroup, s *stores, resetSchedule domain.NextResetFunc) {

@@ -6,16 +6,25 @@ import (
 	"strconv"
 	"strings"
 	"terrariadle-backend/internal/domain"
+	"terrariadle-backend/internal/services"
 )
 
-func (s *Server) initializeDailySlashGame(w http.ResponseWriter, r *http.Request) {
+type DailySlashHandler struct {
+	service services.DailySlashService
+}
+
+func NewDailySlashHandler(s services.DailySlashService) *DailySlashHandler {
+	return &DailySlashHandler{service: s}
+}
+
+func (h *DailySlashHandler) initializeDailySlashGame(w http.ResponseWriter, r *http.Request) {
 	userID, ok := getUserID(r)
 	if !ok {
 		writeError(w, r, domain.InvalidInput("Missing user id", nil))
 		return
 	}
 
-	result, err := s.deps.DailySlash.InitializeGame(r.Context(), userID)
+	result, err := h.service.InitializeGame(r.Context(), userID)
 	if err != nil {
 		writeError(w, r, err)
 		return
@@ -24,13 +33,13 @@ func (s *Server) initializeDailySlashGame(w http.ResponseWriter, r *http.Request
 	writeJSON(w, r, http.StatusOK, result)
 }
 
-func (s *Server) getDailySlashSearchItems(w http.ResponseWriter, r *http.Request) {
-	result := s.deps.DailySlash.GetSearchableWeapons()
+func (h *DailySlashHandler) getDailySlashSearchItems(w http.ResponseWriter, r *http.Request) {
+	result := h.service.GetSearchableWeapons()
 
 	writeJSON(w, r, http.StatusOK, result)
 }
 
-func (s *Server) getDailySlashHint(w http.ResponseWriter, r *http.Request) {
+func (h *DailySlashHandler) getDailySlashHint(w http.ResponseWriter, r *http.Request) {
 	userID, ok := getUserID(r)
 	if !ok {
 		writeError(w, r, domain.InvalidInput("Missing user id", nil))
@@ -44,7 +53,7 @@ func (s *Server) getDailySlashHint(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	result, err := s.deps.DailySlash.GetHint(r.Context(), userID, hintNumber)
+	result, err := h.service.GetHint(r.Context(), userID, hintNumber)
 	if err != nil {
 		writeError(w, r, err)
 		return
@@ -53,7 +62,7 @@ func (s *Server) getDailySlashHint(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, r, http.StatusOK, result)
 }
 
-func (s *Server) checkDailySlashGuess(w http.ResponseWriter, r *http.Request) {
+func (h *DailySlashHandler) checkDailySlashGuess(w http.ResponseWriter, r *http.Request) {
 	var payload struct {
 		UserID string `json:"user_id"`
 		Guess  int    `json:"guess"`
@@ -69,7 +78,7 @@ func (s *Server) checkDailySlashGuess(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	result, err := s.deps.DailySlash.CheckGuess(r.Context(), payload.UserID, payload.Guess)
+	result, err := h.service.CheckGuess(r.Context(), payload.UserID, payload.Guess)
 	if err != nil {
 		writeError(w, r, err)
 		return
@@ -78,14 +87,14 @@ func (s *Server) checkDailySlashGuess(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, r, http.StatusOK, result)
 }
 
-func (s *Server) getDailySlashWinningData(w http.ResponseWriter, r *http.Request) {
+func (h *DailySlashHandler) getDailySlashWinningData(w http.ResponseWriter, r *http.Request) {
 	userID, ok := getUserID(r)
 	if !ok {
 		writeError(w, r, domain.InvalidInput("Missing user id", nil))
 		return
 	}
 
-	result, err := s.deps.DailySlash.GetWinningData(r.Context(), userID)
+	result, err := h.service.GetWinningData(r.Context(), userID)
 	if err != nil {
 		writeError(w, r, err)
 		return

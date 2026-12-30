@@ -5,16 +5,25 @@ import (
 	"net/http"
 	"strings"
 	"terrariadle-backend/internal/domain"
+	"terrariadle-backend/internal/services"
 )
 
-func (s *Server) initializeHangmanGame(w http.ResponseWriter, r *http.Request) {
+type HangmanHandler struct {
+	service services.HangmanService
+}
+
+func NewHangmanHandler(s services.HangmanService) *HangmanHandler {
+	return &HangmanHandler{service: s}
+}
+
+func (h *HangmanHandler) initializeHangmanGame(w http.ResponseWriter, r *http.Request) {
 	userID, ok := getUserID(r)
 	if !ok {
 		writeError(w, r, domain.InvalidInput("Missing user id", nil))
 		return
 	}
 
-	result, err := s.deps.Hangman.InitializeGame(r.Context(), userID)
+	result, err := h.service.InitializeGame(r.Context(), userID)
 	if err != nil {
 		writeError(w, r, err)
 		return
@@ -23,7 +32,7 @@ func (s *Server) initializeHangmanGame(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, r, http.StatusOK, result)
 }
 
-func (s *Server) checkHangmanGuess(w http.ResponseWriter, r *http.Request) {
+func (h *HangmanHandler) checkHangmanGuess(w http.ResponseWriter, r *http.Request) {
 	var payload struct {
 		UserID string `json:"user_id"`
 		Guess  string `json:"guess"`
@@ -39,7 +48,7 @@ func (s *Server) checkHangmanGuess(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	result, err := s.deps.Hangman.CheckGuess(r.Context(), payload.UserID, payload.Guess)
+	result, err := h.service.CheckGuess(r.Context(), payload.UserID, payload.Guess)
 	if err != nil {
 		writeError(w, r, err)
 		return
@@ -48,14 +57,14 @@ func (s *Server) checkHangmanGuess(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, r, http.StatusOK, result)
 }
 
-func (s *Server) getHangmanWinningData(w http.ResponseWriter, r *http.Request) {
+func (h *HangmanHandler) getHangmanWinningData(w http.ResponseWriter, r *http.Request) {
 	userID, ok := getUserID(r)
 	if !ok {
 		writeError(w, r, domain.InvalidInput("Missing user id", nil))
 		return
 	}
 
-	result, err := s.deps.Hangman.GetWinningData(r.Context(), userID)
+	result, err := h.service.GetWinningData(r.Context(), userID)
 	if err != nil {
 		writeError(w, r, err)
 		return

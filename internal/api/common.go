@@ -6,19 +6,34 @@ import (
 	"net/http"
 	"terrariadle-backend/internal/broker"
 	"terrariadle-backend/internal/domain"
+	"terrariadle-backend/internal/services"
 )
 
-func (s *Server) checkHealth(w http.ResponseWriter, r *http.Request) {
+type CommonHandler struct {
+	service  services.CommonService
+	broker   broker.GuessCountBroker
+	shutdown <-chan struct{}
+}
+
+func NewCommonHandler(
+	s services.CommonService,
+	b broker.GuessCountBroker,
+	shutdown <-chan struct{},
+) *CommonHandler {
+	return &CommonHandler{service: s, broker: b, shutdown: shutdown}
+}
+
+func (h *CommonHandler) checkHealth(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusOK)
 }
 
-func (s *Server) getRemainingTime(w http.ResponseWriter, r *http.Request) {
-	remaining := s.deps.Common.GetRemainingTime()
+func (h *CommonHandler) getRemainingTime(w http.ResponseWriter, r *http.Request) {
+	remaining := h.service.GetRemainingTime()
 
 	writeJSON(w, r, http.StatusOK, remaining)
 }
 
-func (s *Server) guessCountStream(w http.ResponseWriter, r *http.Request) {
+func (h *CommonHandler) guessCountStream(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/event-stream")
 	w.Header().Set("Cache-Control", "no-cache")
 	w.Header().Set("Connection", "keep-alive")
@@ -38,11 +53,11 @@ func (s *Server) guessCountStream(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	ch := s.deps.Broker.Subscribe()
-	defer s.deps.Broker.Unsubscribe(ch)
+	ch := h.broker.Subscribe()
+	defer h.broker.Unsubscribe(ch)
 
 	// Ignore error because it's already accounted for
-	initialCount, _ := s.deps.Common.GetGuessCount(mode)
+	initialCount, _ := h.service.GetGuessCount(mode)
 	initialEvent := broker.GuessCountEvent{GameMode: mode, Count: initialCount}
 	data, _ := json.Marshal(initialEvent)
 	fmt.Fprintf(w, "data: %s\n\n", data)
@@ -52,7 +67,7 @@ func (s *Server) guessCountStream(w http.ResponseWriter, r *http.Request) {
 		select {
 		case <-r.Context().Done():
 			return
-		case <-s.shutdown:
+		case <-h.shutdown:
 			return
 		case event := <-ch:
 			if event.GameMode != mode {
@@ -65,14 +80,14 @@ func (s *Server) guessCountStream(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-func (s *Server) getUserGameStatuses(w http.ResponseWriter, r *http.Request) {
+func (h *CommonHandler) getUserGameStatuses(w http.ResponseWriter, r *http.Request) {
 	userID, ok := getUserID(r)
 	if !ok {
 		writeError(w, r, domain.InvalidInput("Missing user id", nil))
 		return
 	}
 
-	result := s.deps.Common.GetUserFinishedGames(r.Context(), userID)
+	result := h.service.GetUserFinishedGames(r.Context(), userID)
 
 	writeJSON(w, r, http.StatusOK, result)
 }

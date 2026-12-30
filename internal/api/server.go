@@ -5,40 +5,38 @@ import (
 	"io/fs"
 	"net"
 	"net/http"
-	"terrariadle-backend/internal/broker"
-	"terrariadle-backend/internal/services"
 	"time"
 )
 
 type Server struct {
 	httpServer *http.Server
 	cancelBase context.CancelFunc
-	shutdown   chan struct{}
-	deps       ServerDependencies
+	frontend   fs.FS
+	handlers   ServerHandlers
 }
 
-type ServerDependencies struct {
-	DailySlash  services.DailySlashService
-	Connections services.ConnectionsService
-	GuessTheNpc services.GuessTheNpcService
-	Hangman     services.HangmanService
-	TerraTrivia services.TerraTriviaService
-	Common      services.CommonService
-	Broker      broker.GuessCountBroker
-	FrontendFS  fs.FS
+type ServerHandlers struct {
+	DailySlash  *DailySlashHandler
+	Connections *ConnectionsHandler
+	GuessTheNpc *GuessTheNpcHandler
+	Hangman     *HangmanHandler
+	TerraTrivia *TerraTriviaHandler
+	Common      *CommonHandler
 }
 
 func NewServer(
 	ctx context.Context,
 	addr string,
-	d ServerDependencies,
+	h ServerHandlers,
+	f fs.FS,
+	shutdown chan struct{},
 ) *Server {
 	baseCtx, cancelBase := context.WithCancel(ctx)
 
 	s := &Server{
 		cancelBase: cancelBase,
-		shutdown:   make(chan struct{}),
-		deps:       d,
+		handlers:   h,
+		frontend:   f,
 	}
 
 	s.httpServer = &http.Server{
@@ -49,7 +47,7 @@ func NewServer(
 	}
 
 	// Channel used to close SSE connections on shutdown request
-	s.httpServer.RegisterOnShutdown(func() { close(s.shutdown) })
+	s.httpServer.RegisterOnShutdown(func() { close(shutdown) })
 
 	return s
 }

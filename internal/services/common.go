@@ -20,7 +20,7 @@ type Common struct {
 	guessCountCache store.GuessCountsStore
 }
 
-func NewCommonServices(
+func NewCommonService(
 	guessCountCache store.GuessCountsStore,
 	answerCache store.AnswerStore,
 	userCache store.UserStore,

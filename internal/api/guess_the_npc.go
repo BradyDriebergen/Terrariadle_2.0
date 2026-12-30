@@ -5,16 +5,25 @@ import (
 	"net/http"
 	"strings"
 	"terrariadle-backend/internal/domain"
+	"terrariadle-backend/internal/services"
 )
 
-func (s *Server) initializeNpcGame(w http.ResponseWriter, r *http.Request) {
+type GuessTheNpcHandler struct {
+	service services.GuessTheNpcService
+}
+
+func NewGuessTheNpcHandler(s services.GuessTheNpcService) *GuessTheNpcHandler {
+	return &GuessTheNpcHandler{service: s}
+}
+
+func (h *GuessTheNpcHandler) initializeNpcGame(w http.ResponseWriter, r *http.Request) {
 	userID, ok := getUserID(r)
 	if !ok {
 		writeError(w, r, domain.InvalidInput("Missing user id", nil))
 		return
 	}
 
-	result, err := s.deps.GuessTheNpc.InitializeGame(r.Context(), userID)
+	result, err := h.service.InitializeGame(r.Context(), userID)
 	if err != nil {
 		writeError(w, r, err)
 		return
@@ -23,13 +32,13 @@ func (s *Server) initializeNpcGame(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, r, http.StatusOK, result)
 }
 
-func (s *Server) getNpcSearchItems(w http.ResponseWriter, r *http.Request) {
-	result := s.deps.GuessTheNpc.GetSearchableNpcs()
+func (h *GuessTheNpcHandler) getNpcSearchItems(w http.ResponseWriter, r *http.Request) {
+	result := h.service.GetSearchableNpcs()
 
 	writeJSON(w, r, http.StatusOK, result)
 }
 
-func (s *Server) checkNpcGuess(w http.ResponseWriter, r *http.Request) {
+func (h *GuessTheNpcHandler) checkNpcGuess(w http.ResponseWriter, r *http.Request) {
 	var payload struct {
 		UserID string `json:"user_id"`
 		Guess  int    `json:"guess"`
@@ -45,7 +54,7 @@ func (s *Server) checkNpcGuess(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	result, err := s.deps.GuessTheNpc.CheckGuess(r.Context(), payload.UserID, payload.Guess)
+	result, err := h.service.CheckGuess(r.Context(), payload.UserID, payload.Guess)
 	if err != nil {
 		writeError(w, r, err)
 		return
@@ -54,14 +63,14 @@ func (s *Server) checkNpcGuess(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, r, http.StatusOK, result)
 }
 
-func (s *Server) getNpcWinningData(w http.ResponseWriter, r *http.Request) {
+func (h *GuessTheNpcHandler) getNpcWinningData(w http.ResponseWriter, r *http.Request) {
 	userID, ok := getUserID(r)
 	if !ok {
 		writeError(w, r, domain.InvalidInput("Missing user id", nil))
 		return
 	}
 
-	result, err := s.deps.GuessTheNpc.GetWinningData(r.Context(), userID)
+	result, err := h.service.GetWinningData(r.Context(), userID)
 	if err != nil {
 		writeError(w, r, err)
 		return
@@ -70,7 +79,7 @@ func (s *Server) getNpcWinningData(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, r, http.StatusOK, result)
 }
 
-func (s *Server) checkNpcNameGuess(w http.ResponseWriter, r *http.Request) {
+func (h *GuessTheNpcHandler) checkNpcNameGuess(w http.ResponseWriter, r *http.Request) {
 	var payload struct {
 		UserID string `json:"user_id"`
 		Guess  string `json:"guess"`
@@ -86,7 +95,7 @@ func (s *Server) checkNpcNameGuess(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	result, err := s.deps.GuessTheNpc.CheckName(r.Context(), payload.UserID, payload.Guess)
+	result, err := h.service.CheckName(r.Context(), payload.UserID, payload.Guess)
 	if err != nil {
 		writeError(w, r, err)
 		return
