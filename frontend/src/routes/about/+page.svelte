@@ -93,7 +93,7 @@
 	<p>
 		No agentic coding was used in the making of this project. The goal of this project was to be a
 		learning experience for me, and the only AI tool used during development was chat. The chat tool
-		was used as a way for clarifying questions and learning more about how to implement certain
+		was used as a way for clarifying questions and learning more about how to implement certain 
 		features.
 	</p>
 
